@@ -55,7 +55,8 @@ Sıralı olmalı: T7 → T9 → T10 → T11/T12.
 |---|---|---|
 | ~~`opencv_dart` ArUco cihazda çalışmaz / yavaş (< 10 fps)~~ | ✅ Kapandı (T2) | Redmi Note 10S'ta release modda 720×480 @ 30 fps, ID 0–3 doğru. B planına gerek yok |
 | Kamera aynı anda önizleme + kare analizi + video kaydı yapamaz | Orta (Ö4-4) | Şartname "video **veya** zaman damgalı kayıt" diyor → 2 fps JPEG + log yedeği (T11) |
-| MIUI BLE izinleri / arka plan kısıtları | Orta (Ö4-1) | Android 12+ izinleri açıkça istenir; test sırasında ekran açık (wakelock) |
+| MIUI BLE izinleri / arka plan kısıtları | Orta (Ö4-1) | ✅ İzinler Redmi Note 10S'ta doğrulandı (T5); test sırasında ekran açık (wakelock, T10) |
+| Robot susar ama BLE bağlantısı açık kalır | Orta (Ö4-1) | ✅ T5: 5 s sessizlikte bağlantı yenilenir, cihazda doğrulandı |
 | Robot geç hazır olur | Orta | SimLink + işaretli kutu ile tüm akış robotsuz tamamlanır; T14 sona bırakıldı |
 | Arayüz sözleşmesi EHM ile kayar | Orta | Uygulama yalnız 5 alana dayanır (`t, seq, pitch, bat_pct, chg`); eksik alan çökertmez |
 | Salon ışığında işaret kaçar | Orta | Mat baskı, 0,5 s son konum tutma, T15'te sahada prova |

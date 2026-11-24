@@ -68,7 +68,7 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Bağımlılık: T3
   - Dosyalar: `lib/robot/robot_link.dart`, `lib/robot/sim_link.dart`, `lib/screens/connection_screen.dart`
 
-- [ ] **T5: Gerçek BLE bağlantısı** · effort: **max** · Boyut: M
+- [x] **T5: Gerçek BLE bağlantısı** · effort: **max** · Boyut: M
   - Açıklama: `BleLink` (`flutter_blue_plus`): Android 12+ izinleri, `CDTP79-ROBOT` tarama,
     bağlanma, telemetri notify aboneliği, satır birleştirme, otomatik yeniden bağlanma.
     Kopma olayları loglanır. (`PING`/`DOCK` yazma çıkarıldı: GRno'da telefon → robot kanalı yok.)
@@ -77,15 +77,23 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
     "Tanılama" (ham satır + ayrıştırma hatası + olay günlüğü). Sahte robot: `tool/fake_robot.py`,
     `tool/fake_robot_esp32/`.
   - Kabul:
-    - [ ] Sahte robot (ESP32 sahte firmware **veya** başka telefonda nRF Connect ile aynı UUID'li yayın) bulunup bağlanıyor
-    - [ ] Telemetri ≥ 1 Hz ekranda; cihaz kapatılıp açılınca kendiliğinden yeniden bağlanıyor
-    - [ ] İzin reddedilince anlaşılır Türkçe mesaj (sessizce boş tarama değil)
-  - Doğrulama: Telefonda sahte BLE çevre birimiyle elle
-  - Bağımlılık: T4, **Açık Soru 1 (sözleşme)**
+    - [x] Sahte robot bulunup bağlanıyor (Windows PC `tool/fake_robot.py` → Redmi Note 10S, MTU 512)
+    - [x] Telemetri ≥ 1 Hz ekranda (5 Hz); kopunca/susunca kendiliğinden yeniden bağlanıyor
+    - [x] İzin reddedilince anlaşılır Türkçe mesaj; Android artık sormuyorsa Ayarlar yolu yazıyor
+  - Cihazda doğrulandı (2026-11-24): `--cycle` ile tam satır / 20 bayt parça / satır sonu yok →
+    hepsi 4,5–5,0 Hz, 0 ayrıştırma hatası; 20 s sessizlik → 2 s'de kırmızı, 5 s'de bağlantı
+    yenilendi, veri dönünce kendiliğinden yeşil (kayıp 97, kesinti 20,3 s doğru sayıldı);
+    uygulama kapatılıp açılınca hatırlanan cihaza dokunmadan bağlandı.
+  - Gerçek robotta (T14) bakılacak: Windows sahte robotu yayın adresini değiştirdiği için
+    "robot kapanıp açılınca aynı cihaza dönme" ESP32'nin sabit MAC'iyle doğrulanmalı;
+    `tool/fake_robot_esp32` bu bilgisayarda derlenmedi (ESP32 araç zinciri yok) → EHM derlesin.
+  - Bağımlılık: T4, **Açık Soru 1 (sözleşme)** → GRno varsayıldı
   - Dosyalar: `lib/robot/ble_link.dart`, `lib/screens/connection_screen.dart`, `AndroidManifest.xml`
+  - Not: `flutter_blue_plus` 2.x lisansı eğitim için ücretsiz; her Android derlemesinde paket/uygulama
+    adı ve sürümü yazarına gönderiliyor (kullanıcı kabul etti, 2026-11-24).
 
 ### Checkpoint 2
-- [ ] `flutter test` yeşil; sim + gerçek BLE ile canlı eğim/şarj; 2 s kopma uyarısı çalışıyor (S1, S2)
+- [x] `flutter test` yeşil (33); sim + gerçek BLE (PC sahte robot) ile canlı eğim/şarj; 2 s kopma uyarısı çalışıyor (S1, S2)
 
 ---
 
