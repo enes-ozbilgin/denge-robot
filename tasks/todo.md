@@ -104,10 +104,16 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
     koordinatına çevrilir → (x, y, yaw). EMA yumuşatma; işaret ≤ 0,5 s kaybolursa son konum tutulur.
     Kalibrasyon ekranı: 4 işaretten hangileri görünüyor (sahne kontrolü).
   - Kabul:
-    - [ ] Dönüşüm matematiği birim testli (bilinen poz → bilinen x, y, yaw)
+    - [x] Dönüşüm matematiği birim testli (bilinen poz → bilinen x, y, yaw); ayrıca sentetik
+      perspektif sahne + gerçek ArUco tespitiyle 1 m → 0,994 m, 90° → 90,0°
     - [ ] ID1'li kutu şeritmetreyle 1,00 m itilince uygulama 0,90–1,10 m okuyor (3 denemede 3)
     - [ ] Kutu 90° döndürülünce yaw farkı 70°–110°
   - Doğrulama: `flutter test test/vision/`; tripod + şeritmetre ile elle
+  - Not (2026-11-24): Önce yalnız ID0 homografisi denendi (kamera parametresinden bağımsız
+    diye); gerçek tespitte ID0 köşelerindeki ~0,3 px hata 1 m'yi 1,18 m yaptı → bırakıldı.
+    Her işaretin kendi `solvePnP`'si: odak ±%10 yanlışken bile 0,97–1,02 m. Yön işaretin
+    x ekseninden (robot öne/arkaya eğilince bozulmaz). Baskı: `markers/print_id*.svg`
+    (gerçek ölçü + 10 cm cetvel, `dart run tool/make_markers.dart`).
   - Bağımlılık: T2
   - Dosyalar: `lib/vision/pose.dart`, `lib/vision/aruco_tracker.dart`, `lib/screens/calibration_screen.dart`, `test/vision/pose_test.dart`
 

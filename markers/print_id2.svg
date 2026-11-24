@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="sans-serif" text-anchor="middle">
+<rect width="210" height="297" fill="white"/>
+<text x="105" y="34.0" font-size="6">▲ ÜST</text>
+<g fill="black"><rect x="82.5" y="40.0" width="7.55" height="7.55"/><rect x="90.0" y="40.0" width="7.55" height="7.55"/><rect x="97.5" y="40.0" width="7.55" height="7.55"/><rect x="105.0" y="40.0" width="7.55" height="7.55"/><rect x="112.5" y="40.0" width="7.55" height="7.55"/><rect x="120.0" y="40.0" width="7.55" height="7.55"/><rect x="82.5" y="47.5" width="7.55" height="7.55"/><rect x="90.0" y="47.5" width="7.55" height="7.55"/><rect x="97.5" y="47.5" width="7.55" height="7.55"/><rect x="120.0" y="47.5" width="7.55" height="7.55"/><rect x="82.5" y="55.0" width="7.55" height="7.55"/><rect x="90.0" y="55.0" width="7.55" height="7.55"/><rect x="97.5" y="55.0" width="7.55" height="7.55"/><rect x="120.0" y="55.0" width="7.55" height="7.55"/><rect x="82.5" y="62.5" width="7.55" height="7.55"/><rect x="90.0" y="62.5" width="7.55" height="7.55"/><rect x="97.5" y="62.5" width="7.55" height="7.55"/><rect x="112.5" y="62.5" width="7.55" height="7.55"/><rect x="120.0" y="62.5" width="7.55" height="7.55"/><rect x="82.5" y="70.0" width="7.55" height="7.55"/><rect x="105.0" y="70.0" width="7.55" height="7.55"/><rect x="120.0" y="70.0" width="7.55" height="7.55"/><rect x="82.5" y="77.5" width="7.55" height="7.55"/><rect x="90.0" y="77.5" width="7.55" height="7.55"/><rect x="97.5" y="77.5" width="7.55" height="7.55"/><rect x="105.0" y="77.5" width="7.55" height="7.55"/><rect x="112.5" y="77.5" width="7.55" height="7.55"/><rect x="120.0" y="77.5" width="7.55" height="7.55"/></g>
+<text x="105" y="95.0" font-size="7">ID 2 – kutu – 4.5 cm</text>
+<text x="105" y="102.0" font-size="4.5">kutunun üstüne düz</text>
+<line x1="55" y1="115.0" x2="155" y2="115.0" stroke="black" stroke-width="0.4"/>
+<line x1="55" y1="112.0" x2="55" y2="118.0" stroke="black" stroke-width="0.4"/>
+<line x1="155" y1="112.0" x2="155" y2="118.0" stroke="black" stroke-width="0.4"/>
+<text x="105" y="123.0" font-size="4.5">Bu çizgi tam 10 cm olmalı (yazdırırken ölçek %100 / gerçek boyut)</text>
+</svg>

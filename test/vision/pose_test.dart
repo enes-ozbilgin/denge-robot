@@ -25,19 +25,14 @@ _V3 _unit(_V3 a) {
 /// Tripoddaki telefonun iğne deliği modeli: [eye]'dan [target]'a bakar.
 /// Zemin koordinatı: z yukarı; görüntü: x sağ, y aşağı.
 class _Cam {
-  _Cam({
-    this.f = 540,
-    this.size = const Size(720, 480),
-    this.eye = (0, -1.6, 1.2),
-    _V3 target = (0, 0.4, 0),
-  }) {
+  _Cam({this.f = 540, this.eye = (0, -1.6, 1.2), _V3 target = (0, 0.4, 0)}) {
     fwd = _unit(_sub(target, eye));
     right = _unit(_cross(fwd, (0, 0, 1)));
     down = _cross(fwd, right);
   }
 
   final double f;
-  final Size size;
+  final size = const Size(720, 480); // ResolutionPreset.medium, sensör yönünde
   final _V3 eye;
   late final _V3 fwd, right, down;
 

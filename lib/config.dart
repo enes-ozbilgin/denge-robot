@@ -33,14 +33,13 @@ abstract final class Config {
   // ±%10 hata, 1 m ölçümde ≤ %3 hata yapar (pose_test). Kalibrasyon ekranındaki
   // "kamera yüksekliği" tripodun gerçek yüksekliğinden çok farklıysa düzeltilir.
   static const cameraHfovDeg = 67.0;
-  static const floorSmoothing = Duration(
-    milliseconds: 500,
-  ); // ID0 köşeleri (kamera sabit)
-  static const poseSmoothing = Duration(milliseconds: 100); // işaret pozları
-  static const floorJumpPx =
-      20.0; // ID0 bundan çok kayarsa tripod oynadı: hemen yenile
-  static const maxReprojectionPx =
-      2.0; // köşeler kareye bu kadar uymazsa tespit bozuk
+  // Üstel ortalama zaman sabitleri: ID0 köşeleri (kamera sabit) ve işaret pozları.
+  static const floorSmoothing = Duration(milliseconds: 500);
+  static const poseSmoothing = Duration(milliseconds: 100);
+  // ID0 görüntüde bundan çok kayarsa tripod oynadı: eskiyle karıştırmadan yenile.
+  static const floorJumpPx = 20.0;
+  // İşaretin köşeleri kareye bundan kötü uyuyorsa (piksel, RMS) tespit bozuk.
+  static const maxReprojectionPx = 2.0;
 
   // --- Hareket sınıflandırma ---
   static const movingSpeedMps = 0.03; // altı = durgun

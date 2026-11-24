@@ -152,6 +152,10 @@ class Telemetry {
 
 - **Birim test (`flutter test`)**: telemetri ayrıştırma, kopma tespiti, hareket sınıflandırıcı, görev değerlendirici, hash zinciri. Bunlar puanı doğrudan belirleyen mantık; her biri en az bir test.
 - **Cihaz üstü manuel test**: kamera, ArUco, BLE. Sahte robot = üstünde ID1 işaretli kutu elle itilir, mesafe şeritmetreyle doğrulanır.
+- **İşaret yerleşimi** (`markers/print_id*.svg`, %100 ölçekle basılır): ID0 15 cm zemine düz (zemin
+  koordinatının orijini; +y = işaretin üst kenarı). ID1 9 cm robotun üstüne düz, **üst kenarı robotun
+  önüne** bakar (yön = robotun baktığı yön). ID2 4,5 cm kutunun üstüne, ID3 9 cm istasyona düz
+  (yan yatırmadan; yatay ya da dik duvar olabilir). Konum = her işaretin `solvePnP`'si, ID0'a göre.
 - **Simülasyon modu**: robot olmadan uçtan uca akış (S7).
 - **Saha provası**: proje pazarı ışığında işaretlerin okunduğu bir kez denenir.
 
