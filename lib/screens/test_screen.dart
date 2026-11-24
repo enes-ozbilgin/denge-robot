@@ -3,11 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../config.dart';
 import '../motion/classifier.dart';
 import '../robot/robot_link.dart';
+import '../tasks/evaluator.dart';
+import '../tasks/test_run.dart';
 import '../vision/pose.dart';
 import 'camera_view.dart';
+import 'result_screen.dart';
 
 /// Canlı izleme: kamera + robotun hareket durumu ("İleri gidiyor"…), eğim,
-/// şarj, bağlantı. Görev seçimi ve Başlat/Bitir T10'da eklenir.
+/// şarj, bağlantı; görev seçimi → Testi Başlat → kronometre → Bitir (ya da
+/// görev sonucu kesinleşince kendiliğinden) → Sonuç ekranı.
 class TestScreen extends StatefulWidget {
   const TestScreen({super.key});
 
@@ -20,6 +24,9 @@ class _TestScreenState extends State<TestScreen> {
   final _motion = MotionClassifier();
   Duration _now = Duration.zero;
   Duration? _lastPacketAt;
+  TaskKind _kind = TaskKind.staticBalance;
+  Direction _direction = Direction.forward;
+  TestRun? _run;
 
   void _onMarkers(List<Marker> found, Size image, Duration now) {
     _scene.update(found, image, now);
@@ -34,7 +41,46 @@ class _TestScreenState extends State<TestScreen> {
       _lastPacketAt = h.lastAt;
       _motion.addPitch(now, h.last!.pitch);
     }
+    final run = _run;
+    if (run != null) {
+      final conn = robot, h = conn?.health;
+      final at = h?.lastAt;
+      run.record(
+        now,
+        robot: p,
+        box: _scene.pose(Config.markerBox, now),
+        station: _scene.pose(Config.markerStation, now),
+        pitch: h?.last?.pitch,
+        charging: h?.last?.charging ?? false,
+        telemetryAge: conn == null || at == null ? null : conn.now - at,
+      );
+      if (run.verdict.done) return _finish(now);
+    }
     setState(() => _now = now);
+  }
+
+  void _start() => setState(
+    () => _run = TestRun(
+      _kind,
+      direction: _kind == TaskKind.guidance ? _direction : null,
+      startedAt: _now,
+    ),
+  );
+
+  void _finish(Duration now) {
+    final run = _run;
+    if (run == null) return;
+    setState(() => _run = null);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ResultScreen(
+          kind: run.kind,
+          direction: run.direction,
+          verdict: run.verdict,
+          duration: run.elapsed(now),
+        ),
+      ),
+    );
   }
 
   @override
@@ -44,6 +90,10 @@ class _TestScreenState extends State<TestScreen> {
       children: [
         Flexible(child: CameraView(onMarkers: _onMarkers)),
         Padding(padding: const EdgeInsets.all(12), child: _status()),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: _controls(),
+        ),
       ],
     ),
   );
@@ -85,6 +135,61 @@ class _TestScreenState extends State<TestScreen> {
               style: text.titleMedium,
             ),
           ],
+        ),
+      ],
+    );
+  }
+
+  Widget _controls() {
+    final run = _run;
+    if (run != null) {
+      final t = run.elapsed(_now);
+      return Row(
+        children: [
+          Text(
+            '${t.inMinutes.toString().padLeft(2, '0')}:'
+            '${(t.inMilliseconds % 60000 / 1000).toStringAsFixed(1).padLeft(4, '0')}',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const Spacer(),
+          FilledButton(
+            onPressed: () => _finish(_now),
+            child: const Text('Testi Bitir'),
+          ),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: .min,
+      children: [
+        DropdownButton<TaskKind>(
+          value: _kind,
+          isExpanded: true,
+          items: [
+            for (final k in TaskKind.values)
+              DropdownMenuItem(value: k, child: Text(k.label)),
+          ],
+          onChanged: (k) => setState(() => _kind = k!),
+        ),
+        if (_kind == TaskKind.guidance)
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final d in Direction.values)
+                ChoiceChip(
+                  label: Text(d.label),
+                  selected: _direction == d,
+                  onSelected: (_) => setState(() => _direction = d),
+                ),
+            ],
+          ),
+        const SizedBox(height: 6),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _start,
+            child: const Text('Testi Başlat'),
+          ),
         ),
       ],
     );
