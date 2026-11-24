@@ -170,7 +170,8 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Açıklama: Görev seçimi, "Testi Başlat" = başlangıç zaman damgası, kronometre,
     "Testi Bitir" veya otomatik bitiş, Sonuç ekranında karar + değerler.
   - Kabul:
-    - [ ] Kronometre jüri kronometresiyle ±2 s içinde (60 s'lik testte)
+    - [x] Kronometre jüri kronometresiyle ±2 s içinde (60 s'lik testte) — kronometre 60,6 s,
+      video kodlayıcısının bağımsız saati 61,0 s (fark 0,4 s; kayıt Başlat'tan az önce başlıyor)
     - [ ] SIM=1 + itilen kutu ile 4 görevin her biri uçtan uca sonuç veriyor
   - Doğrulama: Telefonda elle + kronometre
   - Bağımlılık: T9, T8
@@ -180,16 +181,25 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
 
 ## Faz 6 — Kayıt (Ö4-4)
 
-- [ ] **T11: Test sırasında video + log kaydı** · effort: **max** · Boyut: M
+- [x] **T11: Test sırasında video + log kaydı** · effort: **max** · Boyut: M
   - Açıklama: Başlat'ta video kaydı başlar, kare analizi sürerken devam eder. Cihaz
     desteklemezse yedek: 2 fps JPEG. `log.jsonl` (10 Hz konum, telemetri, olaylar, zaman damgası).
     Test klasörü: `tests/<tarih-saat>_<görev>/`.
   - Kabul:
-    - [ ] Redmi Note 10S'ta kayıt sırasında analiz ≥ 8 fps sürüyor (yoksa JPEG yedeği devrede)
-    - [ ] Klasörde `video.mp4` (veya `frames/`) + `log.jsonl` oluşuyor, oynatılabiliyor
+    - [x] Redmi Note 10S'ta kayıt sırasında analiz ≥ 8 fps sürüyor (yoksa JPEG yedeği devrede)
+      — 60 s'de en düşük 16, ortalama 19,9 fps; video 640×480, 20 fps
+    - [x] Klasörde `video.mp4` (veya `frames/`) + `log.jsonl` oluşuyor, oynatılabiliyor
+      — 61,0 s, 1220/1220 kare çözüldü; log 10 Hz konum + her telemetri paketi + olaylar
   - Doğrulama: Telefonda 60 s test → dosyaları `adb pull` ile incele
   - Bağımlılık: T10
   - Dosyalar: `lib/recording/recorder.dart`, `lib/screens/test_screen.dart`
+  - Not: camera_android_camerax 0.7'de `startVideoRecording(onAvailable: …)` verilmezse kare
+    analizi kapanıyor; kendi akışımız açıkken verilirse eklenti ikinci akış kuruyor. Sıra: kendi
+    akışını kapat → kaydı akışla başlat → bitince kendi akışını yeniden aç (`CameraView`).
+    JPEG yedeği (`Config.recordVideo = false` ya da kayıt başlamazsa) birim testli, cihazda
+    çalıştırılmadı (video destekleniyor). Klasör: uygulama belgeleri/`tests/` (debug'da
+    `adb exec-out run-as … cat` ile çekilir). Test sırasında sekme değişirse günlük "yarıda
+    bırakıldı" ile kapanır, video kaybolur.
 
 - [ ] **T12: result.json + hash zinciri + Doğrula** · effort: **high** · Boyut: S
   - Açıklama: Video/log/result SHA-256'ları `result.json`'a; `result.json` özeti + önceki

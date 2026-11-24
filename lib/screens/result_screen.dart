@@ -10,12 +10,16 @@ class ResultScreen extends StatelessWidget {
     required this.verdict,
     required this.duration,
     this.direction,
+    this.folder,
   });
 
   final TaskKind kind;
   final Direction? direction;
   final Verdict verdict;
   final Duration duration;
+
+  /// Testin kayıt klasörü (video + log.jsonl); kayıt alınamadıysa null.
+  final String? folder;
 
   static const _units = {
     'sure_s': ('Süre', 's'),
@@ -61,6 +65,14 @@ class ResultScreen extends StatelessWidget {
             title: const Text('Test süresi'),
             trailing: Text(
               '${(duration.inMilliseconds / 1000).toStringAsFixed(1)} s',
+            ),
+          ),
+          ListTile(
+            title: const Text('Kayıt'),
+            subtitle: Text(
+              folder == null
+                  ? 'yok'
+                  : 'tests/${folder!.split(RegExp(r'[/\\]')).last}',
             ),
           ),
           for (final MapEntry(:key, :value) in verdict.measured.entries)

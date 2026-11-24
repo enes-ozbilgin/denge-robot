@@ -75,6 +75,27 @@ void main() {
     });
 
     test(
+      'son kare JPEG\'e kodlanır (kayıt yedeği), geri açılınca aynı boyut',
+      () async {
+        expect(tracker.encodeJpeg(), isNull, reason: 'henüz kare yok');
+        await tracker.detect(
+          _scene({1: (100, 100)}, stride: 704),
+          width: 640,
+          height: 480,
+          stride: 704,
+        );
+        final jpeg = tracker.encodeJpeg()!;
+        expect(jpeg.sublist(0, 2), [0xFF, 0xD8]); // JPEG başlığı
+        final back = cv.imdecode(jpeg, cv.IMREAD_GRAYSCALE);
+        expect(
+          (back.cols, back.rows),
+          (640, 480),
+        ); // dolgu sütunları dahil değil
+        back.dispose();
+      },
+    );
+
+    test(
       'ardışık karelerde tampon yeniden kullanılır, eski kare sızmaz',
       () async {
         await tracker.detect(_scene({0: (100, 100)}), width: 640, height: 480);

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,10 +22,11 @@ class CameraView extends StatefulWidget {
   final MarkerCallback onMarkers;
 
   @override
-  State<CameraView> createState() => _CameraViewState();
+  State<CameraView> createState() => CameraViewState();
 }
 
-class _CameraViewState extends State<CameraView> {
+/// Test ekranı `GlobalKey<CameraViewState>` ile kaydı yönetir.
+class CameraViewState extends State<CameraView> {
   CameraController? _cam;
   ArucoTracker? _tracker;
   final _clock = Stopwatch()..start();
@@ -85,6 +88,51 @@ class _CameraViewState extends State<CameraView> {
       if (_disposed) _tracker?.dispose();
     }
   }
+
+  /// Görünüm açıldığından beri geçen süre (işaret geri çağrısındaki `now` ile aynı saat).
+  Duration get now => _clock.elapsed;
+
+  /// Kare analizi sürerken video kaydını başlatır. Cihaz desteklemezse false
+  /// (analiz sürer; çağıran JPEG yedeğine geçer).
+  ///
+  /// Sıra önemli (camera_android_camerax 0.7): `onAvailable` verilmezse eklenti
+  /// kare analizini kapatır; kendi akışımız açıkken verilirse eklenti ikinci bir
+  /// akış kurar, eskisini kapatmak analizi de durdurur. Bu yüzden önce kendi
+  /// akışımız kapanır, analiz kaydın akışından sürer.
+  Future<bool> startRecording() async {
+    final cam = _cam;
+    if (cam == null || !cam.value.isInitialized || cam.value.isRecordingVideo) {
+      return false;
+    }
+    try {
+      if (cam.value.isStreamingImages) await cam.stopImageStream();
+      await cam.startVideoRecording(onAvailable: _onFrame);
+      return true;
+    } catch (_) {
+      if (!cam.value.isStreamingImages && !_disposed) {
+        await cam.startImageStream(_onFrame);
+      }
+      return false;
+    }
+  }
+
+  /// Kaydı bitirir, geçici video dosyasının yolunu döndürür; analiz kendi
+  /// akışımızla sürer.
+  Future<String?> stopRecording() async {
+    final cam = _cam;
+    if (cam == null || !cam.value.isRecordingVideo) return null;
+    try {
+      return (await cam.stopVideoRecording()).path;
+    } finally {
+      if (!cam.value.isStreamingImages && !_disposed) {
+        await cam.startImageStream(_onFrame);
+      }
+    }
+  }
+
+  /// Son analiz edilen karenin JPEG'i (video yoksa yedek kanıt).
+  /// İşaret geri çağrısının içinden çağrılmalı (kare tamponu o an sabit).
+  Uint8List? snapshotJpeg() => _tracker?.encodeJpeg();
 
   @override
   void dispose() {

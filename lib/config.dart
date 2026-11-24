@@ -65,5 +65,10 @@ abstract final class Config {
   static const integratedMinTravelM = 0.5;
   // Yönlendirme: robot hareket edip bu kadar durunca test kendiliğinden biter.
   static const guidanceStopHold = Duration(seconds: 3);
+
+  // --- Kayıt (T11) ---
+  // false: video yerine yalnız JPEG karesi (video kaydı analizi < 8 fps'e düşürürse).
+  static const recordVideo = true;
+  static const jpegInterval = Duration(milliseconds: 500); // JPEG yedeği: 2 fps
   static const boxMaxDistanceFromRobotM = 0.15; // uzaklaşırsa "kutu düştü"
 }

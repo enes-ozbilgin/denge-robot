@@ -21,6 +21,7 @@ class ArucoTracker {
     cv.ArucoDetectorParameters.empty()..cornerRefinementMethod = 1,
   );
   cv.Mat? _buffer;
+  int _width = 0;
 
   /// [gray]: satır başına [stride] bayt (≥ [width]). Android'de son satırın
   /// dolgusu olmayabilir, yani `gray.length < stride * height` geçerlidir.
@@ -31,6 +32,7 @@ class ArucoTracker {
     int? stride,
   }) async {
     stride ??= width;
+    _width = width;
     var buf = _buffer;
     if (buf == null || buf.rows != height || buf.cols != stride) {
       buf?.dispose();
@@ -55,6 +57,24 @@ class ArucoTracker {
       corners.dispose();
       ids.dispose();
       rejected.dispose();
+      if (!identical(roi, buf)) roi.dispose();
+    }
+  }
+
+  /// Son işlenen karenin JPEG'i (gri ton, sensör yönünde; dolgu sütunları
+  /// hariç). Video kaydı yoksa yedek kanıt. [detect] sürerken çağrılmamalı.
+  Uint8List? encodeJpeg({int quality = 70}) {
+    final buf = _buffer;
+    if (buf == null) return null;
+    final roi = _width == buf.cols
+        ? buf
+        : buf.region(cv.Rect(0, 0, _width, buf.rows));
+    final params = cv.VecI32.fromList([cv.IMWRITE_JPEG_QUALITY, quality]);
+    try {
+      final (ok, bytes) = cv.imencode('.jpg', roi, params: params);
+      return ok ? bytes : null;
+    } finally {
+      params.dispose();
       if (!identical(roi, buf)) roi.dispose();
     }
   }

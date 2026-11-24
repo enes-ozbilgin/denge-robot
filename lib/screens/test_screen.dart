@@ -1,17 +1,23 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../config.dart';
 import '../motion/classifier.dart';
+import '../recording/recorder.dart';
 import '../robot/robot_link.dart';
 import '../tasks/evaluator.dart';
 import '../tasks/test_run.dart';
+import '../vision/aruco_tracker.dart' show FpsCounter;
 import '../vision/pose.dart';
 import 'camera_view.dart';
 import 'result_screen.dart';
 
 /// Canlı izleme: kamera + robotun hareket durumu ("İleri gidiyor"…), eğim,
-/// şarj, bağlantı; görev seçimi → Testi Başlat → kronometre → Bitir (ya da
-/// görev sonucu kesinleşince kendiliğinden) → Sonuç ekranı.
+/// şarj, bağlantı; görev seçimi → Testi Başlat (kayıt başlar) → kronometre →
+/// Bitir (ya da sonuç kesinleşince kendiliğinden) → kayıt kapanır → Sonuç.
 class TestScreen extends StatefulWidget {
   const TestScreen({super.key});
 
@@ -20,67 +26,181 @@ class TestScreen extends StatefulWidget {
 }
 
 class _TestScreenState extends State<TestScreen> {
+  final _cam = GlobalKey<CameraViewState>();
   final _scene = SceneTracker();
   final _motion = MotionClassifier();
+  final _fps = FpsCounter();
   Duration _now = Duration.zero;
   Duration? _lastPacketAt;
+  int _fpsNow = 0;
   TaskKind _kind = TaskKind.staticBalance;
   Direction _direction = Direction.forward;
+
   TestRun? _run;
+  TestRecorder? _rec;
+  bool _video = false;
+  Duration _lastJpeg = Duration.zero;
+  bool? _wasStale;
+  StreamSubscription<String>? _telemetry;
+
+  /// Kayıt hazırlanırken / kaydedilirken düğmeler yerine bu yazı görünür.
+  String? _busy;
 
   void _onMarkers(List<Marker> found, Size image, Duration now) {
     _scene.update(found, image, now);
+    _fpsNow = _fps.tick(now);
     // Tutulan (eski) konum eklenmez: robot görünmezken "duruyor" sanılmasın.
     final p = _scene.pose(Config.markerRobot, now);
     if (p != null && _scene.isFresh(Config.markerRobot, now)) {
       _motion.addPose(now, p);
     }
     // Yeni telemetri paketinin eğimi, kamera saatine göre eklenir (≤ 1 kare gecikme).
-    final h = robot?.health;
+    final conn = robot, h = conn?.health;
     if (h != null && h.lastAt != null && h.lastAt != _lastPacketAt) {
       _lastPacketAt = h.lastAt;
       _motion.addPitch(now, h.last!.pitch);
     }
     final run = _run;
     if (run != null) {
-      final conn = robot, h = conn?.health;
-      final at = h?.lastAt;
+      final t = run.elapsed(now), at = h?.lastAt;
+      final box = _scene.pose(Config.markerBox, now);
+      final station = _scene.pose(Config.markerStation, now);
       run.record(
         now,
         robot: p,
-        box: _scene.pose(Config.markerBox, now),
-        station: _scene.pose(Config.markerStation, now),
+        box: box,
+        station: station,
         pitch: h?.last?.pitch,
         charging: h?.last?.charging ?? false,
         telemetryAge: conn == null || at == null ? null : conn.now - at,
       );
-      if (run.verdict.done) return _finish(now);
+      final rec = _rec;
+      if (rec != null) {
+        rec.log.pose(
+          t,
+          robot: p,
+          box: box,
+          station: station,
+          motion: _motion.classify(now).label,
+          fps: _fpsNow,
+        );
+        if (!_video && t - _lastJpeg >= Config.jpegInterval) {
+          final jpeg = _cam.currentState?.snapshotJpeg();
+          if (jpeg != null) {
+            _lastJpeg = t;
+            rec.saveFrame(jpeg, t);
+          }
+        }
+        final stale = conn == null || conn.health.isStale(conn.now);
+        if (stale != _wasStale) {
+          if (_wasStale != null) {
+            rec.log.event(t, stale ? 'baglanti_koptu' : 'baglanti_geldi');
+          }
+          _wasStale = stale;
+        }
+      }
+      if (run.verdict.done) {
+        unawaited(_finish(now));
+        return;
+      }
     }
     setState(() => _now = now);
   }
 
-  void _start() => setState(
-    () => _run = TestRun(
-      _kind,
-      direction: _kind == TaskKind.guidance ? _direction : null,
-      startedAt: _now,
-    ),
-  );
+  Future<void> _start() async {
+    final cam = _cam.currentState;
+    if (cam == null || _busy != null) return;
+    setState(() => _busy = 'Kayıt hazırlanıyor…');
+    final direction = _kind == TaskKind.guidance ? _direction : null;
+    TestRecorder? rec;
+    try {
+      final docs = await getApplicationDocumentsDirectory();
+      rec = await TestRecorder.create(
+        Directory('${docs.path}/tests'),
+        _kind,
+        direction: direction,
+        wallClock: DateTime.now(),
+      );
+    } catch (e) {
+      _snack('Kayıt klasörü açılamadı, test kayıtsız sürüyor: $e');
+    }
+    final video =
+        rec != null && Config.recordVideo && await cam.startRecording();
+    if (!mounted) return;
+    final run = TestRun(_kind, direction: direction, startedAt: cam.now);
+    rec?.log.event(Duration.zero, 'kayit', {'tur': video ? 'video' : 'jpeg'});
+    _telemetry = robot?.link.lines.listen(
+      (line) => _rec?.log.telemetry(run.elapsed(cam.now), line),
+    );
+    setState(() {
+      _rec = rec;
+      _video = video;
+      _lastJpeg = -Config.jpegInterval;
+      _wasStale = null;
+      _run = run;
+      _busy = null;
+    });
+  }
 
-  void _finish(Duration now) {
+  Future<void> _finish(Duration now) async {
     final run = _run;
     if (run == null) return;
-    setState(() => _run = null);
-    Navigator.of(context).push(
+    final verdict = run.verdict, duration = run.elapsed(now), rec = _rec;
+    setState(() {
+      _run = null;
+      _busy = 'Kaydediliyor…';
+    });
+    await _telemetry?.cancel();
+    _telemetry = null;
+    try {
+      final video = _video ? await _cam.currentState?.stopRecording() : null;
+      await rec?.saveVideo(video);
+      await rec?.finish(duration, verdict);
+    } catch (e) {
+      _snack('Kayıt tamamlanamadı: $e');
+    }
+    if (!mounted) return;
+    setState(() {
+      _rec = null;
+      _busy = null;
+    });
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ResultScreen(
           kind: run.kind,
           direction: run.direction,
-          verdict: run.verdict,
-          duration: run.elapsed(now),
+          verdict: verdict,
+          duration: duration,
+          folder: rec?.dir.path,
         ),
       ),
     );
+  }
+
+  void _snack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  void dispose() {
+    // Test sürerken sekme değişirse: günlük yarım kalmasın (video kurtarılamaz).
+    unawaited(_telemetry?.cancel());
+    final run = _run, rec = _rec;
+    if (run != null && rec != null) {
+      unawaited(
+        rec.finish(
+          run.elapsed(_now),
+          const Verdict(
+            passed: false,
+            done: true,
+            reason: 'Kaldı: test yarıda bırakıldı (ekrandan çıkıldı)',
+          ),
+        ),
+      );
+    }
+    super.dispose();
   }
 
   @override
@@ -88,7 +208,9 @@ class _TestScreenState extends State<TestScreen> {
     appBar: AppBar(title: const Text('Görev Testi')),
     body: Column(
       children: [
-        Flexible(child: CameraView(onMarkers: _onMarkers)),
+        Flexible(
+          child: CameraView(key: _cam, onMarkers: _onMarkers),
+        ),
         Padding(padding: const EdgeInsets.all(12), child: _status()),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -141,15 +263,43 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Widget _controls() {
+    final busy = _busy;
+    if (busy != null) {
+      return Row(
+        mainAxisAlignment: .center,
+        children: [
+          const SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 12),
+          Text(busy),
+        ],
+      );
+    }
     final run = _run;
     if (run != null) {
       final t = run.elapsed(_now);
       return Row(
         children: [
-          Text(
-            '${t.inMinutes.toString().padLeft(2, '0')}:'
-            '${(t.inMilliseconds % 60000 / 1000).toStringAsFixed(1).padLeft(4, '0')}',
-            style: Theme.of(context).textTheme.headlineMedium,
+          Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                '${t.inMinutes.toString().padLeft(2, '0')}:'
+                '${(t.inMilliseconds % 60000 / 1000).toStringAsFixed(1).padLeft(4, '0')}',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              Text(
+                '${_rec == null
+                    ? 'kayıt yok'
+                    : _video
+                    ? '● video'
+                    : '● JPEG yedeği'}'
+                ' · analiz $_fpsNow fps',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
           const Spacer(),
           FilledButton(
