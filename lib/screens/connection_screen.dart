@@ -93,6 +93,15 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               label: const Text('Tekrar dene'),
             ),
           ),
+        if (ble?.pickedId case final id?)
+          TextButton.icon(
+            onPressed: () async {
+              await ble!.forget();
+              await conn.restart();
+            },
+            icon: const Icon(Icons.link_off),
+            label: Text('Elle seçilen cihazı unut ($id)'),
+          ),
         _row('Eğim', p == null ? '–' : '${p.pitch.toStringAsFixed(1)}°'),
         _row('Şarj', p == null ? '–' : '%${p.batPct}'),
         _row('Şarj oluyor', p == null ? '–' : (p.charging ? 'Evet' : 'Hayır')),

@@ -8,10 +8,14 @@ satır birleştirme, yeniden bağlanma) denemek için. Sözleşme: GRno §3.1.3,
     python tool/fake_robot.py --chunk 20     # MTU 23'teki gibi 20 baytlık parçalar
     python tool/fake_robot.py --no-newline   # satır sonu yok, yalnız {...}
     python tool/fake_robot.py --hz 1         # şartnamenin alt sınırı
+    python tool/fake_robot.py --cycle        # 20 s'de bir: tam satır → 20 bayt
+                                             # → satır sonu yok → sessiz (takılma)
 
 Windows yayında bilgisayarın adını kullanır (CDTP79 değil): uygulamada
 "Yakındaki cihazlar" listesinde "UART: robot olabilir" satırına dokunun.
-Ctrl+C = robot kapandı; uygulama kopmayı görüp yeniden bağlanmayı denemeli.
+Windows her yeni yayında adresini değiştirir; bu yüzden betiği kapatıp açmak
+gerçek robotun (sabit MAC) kapanıp açılmasından farklıdır: uygulamada yeniden
+seçmek gerekir. Aynı bağlantıda kopma/yeniden bağlanmayı denemek için --cycle.
 """
 
 import argparse
@@ -81,15 +85,29 @@ async def main(args: argparse.Namespace) -> None:
         flush=True,
     )
 
-    t0, seq = time.monotonic(), 0
+    # --cycle: (ad, parça, satır sonu yok, sessiz) 20 s'de bir sıradaki.
+    phases = [
+        ("tam satır", 0, False, False),
+        ("20 baytlık parçalar (MTU 23)", 20, False, False),
+        ("satır sonu yok", 0, True, False),
+        ("sessiz: bağlı ama veri yok (takılma)", 0, False, True),
+    ]
+    t0, seq, phase = time.monotonic(), 0, None
     try:
         while True:
             seq += 1  # bağlı olmasa da sayar: kopmada kaçan paketler "kayıp" görünür
+            chunk, no_newline, silent = args.chunk, args.no_newline, False
+            if args.cycle:
+                p = phases[int((time.monotonic() - t0) // 20) % len(phases)]
+                if p != phase:
+                    phase = p
+                    print(f"[{time.strftime('%H:%M:%S')}] mod: {p[0]}", flush=True)
+                _, chunk, no_newline, silent = p
             clients = tx.subscribed_clients
-            if clients:
+            if clients and not silent:
                 line = json.dumps(telemetry(seq, time.monotonic() - t0), separators=(",", ":"))
-                data = line.encode() + (b"" if args.no_newline else b"\n")
-                step = args.chunk or len(data)
+                data = line.encode() + (b"" if no_newline else b"\n")
+                step = chunk or len(data)
                 if step > clients[0].max_notification_size:
                     print(f"UYARI: {step} bayt > bildirim sınırı; telefon kesik alır", flush=True)
                 for i in range(0, len(data), step):
@@ -106,6 +124,7 @@ if __name__ == "__main__":
     p.add_argument("--hz", type=float, default=5.0, help="paket hızı (GRno hedefi 5)")
     p.add_argument("--chunk", type=int, default=0, help="satırı N baytlık bildirimlere böl")
     p.add_argument("--no-newline", action="store_true", help="satır sonu gönderme")
+    p.add_argument("--cycle", action="store_true", help="20 s'de bir mod değiştir (yukarıya bakın)")
     try:
         asyncio.run(main(p.parse_args()))
     except KeyboardInterrupt:

@@ -11,6 +11,8 @@ abstract final class Config {
   static const commandUuid = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // write
   static const telemetryUuid = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // notify
   static const staleAfter = Duration(seconds: 2); // şartname: kopma ≤ 2 s
+  // Bağlı ama bu kadar veri yoksa BLE bağlantısı yenilenir (5 Hz'de 25 paket).
+  static const reconnectAfterSilence = Duration(seconds: 5);
   static const minTelemetryHz = 1.0; // şartname: 1 Hz
 
   // --- ArUco (DICT_4X4_50) ---

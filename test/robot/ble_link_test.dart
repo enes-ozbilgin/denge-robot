@@ -121,6 +121,10 @@ void main() {
       contains('Bluetooth kapalı'),
     );
     expect(
+      text('discoverServices', 'device is disconnected'),
+      'Robotla bağlantı kurulurken koptu.',
+    );
+    expect(
       bleErrorText(
         FlutterBluePlusException(
           ErrorPlatform.fbp,
