@@ -35,6 +35,8 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  camera: ^0.12.2
+  opencv_dart: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -46,6 +48,17 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+
+# OpenCV yalnız ihtiyaç duyulan modüllerle derlenir (APK boyutu + derleme süresi).
+# Liste değişirse native kod baştan derlenir, o yüzden T6'nın modülü de şimdiden burada.
+hooks:
+  user_defines:
+    dartcv4:
+      include_modules:
+        - imgproc
+        - imgcodecs # PNG/JPEG yazma: işaret üretimi, T11 JPEG yedeği
+        - aruco # T2: ArucoDetector
+        - calib3d # T6: solvePnP
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

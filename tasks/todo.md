@@ -20,19 +20,25 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Bağımlılık: yok
   - Dosyalar: `pubspec.yaml`, `lib/main.dart`, `lib/config.dart`, `lib/screens/*.dart`, `android/app/src/main/AndroidManifest.xml`
 
-- [ ] **T2: ArUco canlı tespit denemesi (spike)** · effort: **max** · Boyut: S
+- [x] **T2: ArUco canlı tespit denemesi (spike)** · effort: **max** · Boyut: S
   - Açıklama: Kamera kare akışı → `opencv_dart` ArucoDetector (`DICT_4X4_50`) → bulunan
     ID'ler ve köşeler önizleme üstüne çizilir, fps gösterilir. En riskli bağımlılık burada doğrulanır.
   - Kabul:
-    - [ ] Ekrana tutulan basılı ID 0 ve ID 1 işaretleri doğru ID ile çerçeveleniyor
-    - [ ] Analiz hızı ≥ 10 fps (640×480)
-    - [ ] Release APK derleniyor (`flutter build apk --release`) — FFI kütüphanesi pakete giriyor
+    - [x] Ekrana tutulan basılı ID 0 ve ID 1 işaretleri doğru ID ile çerçeveleniyor
+      _(PC ekranındaki `markers/sheet_0-3.png`: ID 0–3'ün dördü de doğru, çerçeveler hizalı)_
+    - [x] Analiz hızı ≥ 10 fps (640×480) _(debug derlemede 720×480 @ 30 fps = kamera tavanı)_
+    - [x] Release APK derleniyor (`flutter build apk --release`) — FFI kütüphanesi pakete giriyor
+      _(arm64 release: 27,8 MB, `libdartcv.so` 12,4 MB; telefonda release modda 30 fps, ID 0–3)_
+      _ponytail: yalnız arm64 derleniyor; 32-bit bir telefon gerekirse `--target-platform` eklenir._
   - Doğrulama: Telefonda elle; fps sayacı ekranda. **Başarısızsa dur → B planı kararı (plan.md Risks).**
   - Bağımlılık: T1
-  - Dosyalar: `lib/vision/aruco_tracker.dart`, `lib/screens/calibration_screen.dart`
+  - Dosyalar: `lib/vision/aruco_tracker.dart`, `lib/screens/calibration_screen.dart`, `pubspec.yaml`, `tool/make_markers.dart`
+  - _Öğrenilen:_ opencv_dart 2.x, dartcv C++ sarmalayıcısını derleme anında CMake ile derler.
+    Windows'ta `flutter test` için **VS Build Tools 2026 (C++)**, Android için SDK `cmake/4.1.2` (ninja) + NDK 28.2 gerekir.
+    Modüller `pubspec.yaml` → `hooks.user_defines.dartcv4.include_modules` (aruco + calib3d açık).
 
 ### Checkpoint 1
-- [ ] Uygulama telefonda çalışıyor, ArUco ≥ 10 fps
+- [x] Uygulama telefonda çalışıyor, ArUco ≥ 10 fps
 - [ ] opencv_dart kararı verildi (devam / B planı) — **insan onayı**
 
 ---

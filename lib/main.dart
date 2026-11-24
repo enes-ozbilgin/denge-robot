@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/calibration_screen.dart';
@@ -5,7 +6,13 @@ import 'screens/connection_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/test_screen.dart';
 
-void main() => runApp(const App());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Telefon test boyunca tripodda sabit; tek yön = kamera ↔ ekran dönüşümü basit.
+  // ponytail: yatay tripod gerekirse (daha geniş görüş) burası ve toPortrait değişir.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(const App());
+}
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -33,16 +40,14 @@ class _HomeState extends State<_Home> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // IndexedStack: sekme değişince ekranlar (kamera, bağlantı) yaşamaya devam eder.
-      body: IndexedStack(
-        index: _tab,
-        children: const [
-          ConnectionScreen(),
-          CalibrationScreen(),
-          TestScreen(),
-          HistoryScreen(),
-        ],
-      ),
+      // Yalnız açık sekme yaşar: kamera, sekmeden çıkınca kapanır (iki ekran
+      // kamerayı aynı anda tutmaz). Kalıcı durum (bağlantı) ekranlarda değil, servislerde.
+      body: switch (_tab) {
+        0 => const ConnectionScreen(),
+        1 => const CalibrationScreen(),
+        2 => const TestScreen(),
+        _ => const HistoryScreen(),
+      },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),

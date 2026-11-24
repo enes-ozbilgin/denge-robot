@@ -53,7 +53,7 @@ Sıralı olmalı: T7 → T9 → T10 → T11/T12.
 
 | Risk | Etki | Önlem |
 |---|---|---|
-| `opencv_dart` ArUco cihazda çalışmaz / yavaş (< 10 fps) | Yüksek (Ö4-2,3) | T2'de ilk iş denenir. B planı: Android'de platform kanalı ile OpenCV Android SDK (iOS sonra) |
+| ~~`opencv_dart` ArUco cihazda çalışmaz / yavaş (< 10 fps)~~ | ✅ Kapandı (T2) | Redmi Note 10S'ta release modda 720×480 @ 30 fps, ID 0–3 doğru. B planına gerek yok |
 | Kamera aynı anda önizleme + kare analizi + video kaydı yapamaz | Orta (Ö4-4) | Şartname "video **veya** zaman damgalı kayıt" diyor → 2 fps JPEG + log yedeği (T11) |
 | MIUI BLE izinleri / arka plan kısıtları | Orta (Ö4-1) | Android 12+ izinleri açıkça istenir; test sırasında ekran açık (wakelock) |
 | Robot geç hazır olur | Orta | SimLink + işaretli kutu ile tüm akış robotsuz tamamlanır; T14 sona bırakıldı |
