@@ -47,6 +47,10 @@ abstract final class Config {
   static const staticTurnRateDps = 10.0;
   static const staticPitchDeg = 5.0;
   static const recoveryPitchDeg = 8.0; // üstü = toparlanma
+  // Eğim bundan hızlı değişirse (°/s) de toparlanma.
+  static const recoveryPitchRateDps = 25.0;
+  // Hız ve dönüş hızı bu kadarlık konum geçmişinden hesaplanır.
+  static const motionWindow = Duration(milliseconds: 500);
 
   // --- Görev değerlendirme ---
   static const balanceDuration = Duration(seconds: 30);

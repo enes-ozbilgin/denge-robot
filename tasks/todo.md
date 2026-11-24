@@ -121,12 +121,14 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
 
 ## Faz 4 — Hareket (Ö4-2)
 
-- [ ] **T7: Hareket/yön sınıflandırıcı (saf Dart)** · effort: **high** · Boyut: S
+- [x] **T7: Hareket/yön sınıflandırıcı (saf Dart)** · effort: **high** · Boyut: S
   - Açıklama: Son ~0,5 s konum geçmişi + eğim → {statik denge, hareket, dönüş, toparlanma} ve
     {ileri, geri, sol, sağ}. Eşikler `config.dart`'tan (hız 3 cm/s, dönüş 15°/s, eğim 8°).
   - Kabul:
-    - [ ] Plan PDF'indeki 4 kuralın her biri için en az bir test
-    - [ ] İleri/geri ayrımı robotun baktığı yöne göre (yaw), kameraya göre değil
+    - [x] Plan PDF'indeki 4 kuralın her biri için en az bir test (15 test)
+    - [x] İleri/geri ayrımı robotun baktığı yöne göre (yaw), kameraya göre değil
+  - Not: Öncelik toparlanma → dönüş → hareket → statik; eşikler arası "belirsiz".
+    Eğim hızı eşiği (25°/s) ve 0,5 s pencere config'te. Telemetri yoksa yalnız konum.
   - Doğrulama: `flutter test test/motion/`
   - Bağımlılık: T6 (yalnız `Pose` tipi), T3
   - Dosyalar: `lib/motion/classifier.dart`, `test/motion/classifier_test.dart`
