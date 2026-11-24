@@ -58,12 +58,12 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Bağımlılık: T1
   - Dosyalar: `lib/robot/telemetry.dart`, `lib/robot/link_health.dart`, `test/robot/telemetry_test.dart`
 
-- [ ] **T4: Simülasyon modu + canlı Bağlantı ekranı** · effort: **medium** · Boyut: S
+- [x] **T4: Simülasyon modu + canlı Bağlantı ekranı** · effort: **medium** · Boyut: S
   - Açıklama: `RobotLink` arayüzü + `SimLink` (10 Hz sahte eğim/şarj; butonla "kopma" taklidi).
     Bağlantı ekranı: eğim, şarj %, şarj oluyor mu, Hz, son paket yaşı; > 2 s'de kırmızı.
   - Kabul:
-    - [ ] `--dart-define=SIM=1` ile değerler ekranda canlı akıyor
-    - [ ] "Kopma taklidi" → 2 s içinde kırmızı uyarı; geri gelince yeşil
+    - [x] `--dart-define=SIM=1` ile değerler ekranda canlı akıyor
+    - [x] "Kopma taklidi" → 2 s içinde kırmızı uyarı; geri gelince yeşil
   - Doğrulama: `flutter run --dart-define=SIM=1` telefonda
   - Bağımlılık: T3
   - Dosyalar: `lib/robot/robot_link.dart`, `lib/robot/sim_link.dart`, `lib/screens/connection_screen.dart`
