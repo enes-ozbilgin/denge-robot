@@ -5,19 +5,9 @@ import 'dart:ui' show Offset, Size;
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
-/// Bir karede bulunan ArUco işareti.
-class Marker {
-  const Marker(this.id, this.corners);
+import 'pose.dart';
 
-  final int id;
-
-  /// Görüntü pikselinde 4 köşe, OpenCV sırasıyla: işaretin kendi
-  /// sol-üst, sağ-üst, sağ-alt, sol-alt köşesi (işaret dönünce sıra da döner).
-  final List<Offset> corners;
-
-  Offset get center =>
-      corners.reduce((a, b) => a + b) / corners.length.toDouble();
-}
+export 'pose.dart' show Marker;
 
 /// `DICT_4X4_50` işaretlerini 8-bit gri ton karelerde bulur.
 ///
@@ -26,7 +16,9 @@ class Marker {
 class ArucoTracker {
   final _detector = cv.ArucoDetector.create(
     cv.ArucoDictionary.predefined(cv.PredefinedDictionaryType.DICT_4X4_50),
-    cv.ArucoDetectorParameters.empty(),
+    // Köşeleri alt-piksele inceltir: zemin haritası (T6) ID0'ın 4 köşesinden
+    // 1 m öteye uzatıldığı için köşe hatası büyür. 1 = CORNER_REFINE_SUBPIX.
+    cv.ArucoDetectorParameters.empty()..cornerRefinementMethod = 1,
   );
   cv.Mat? _buffer;
 

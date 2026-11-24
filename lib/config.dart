@@ -28,6 +28,20 @@ abstract final class Config {
   };
   static const markerHold = Duration(milliseconds: 500); // kaybolunca son konum
 
+  // --- Zemin konumu (T6) ---
+  // Telefonun yatay görüş açısı (Redmi Note 10S ana kamera ≈ 67°) → odak uzaklığı.
+  // ±%10 hata, 1 m ölçümde ≤ %3 hata yapar (pose_test). Kalibrasyon ekranındaki
+  // "kamera yüksekliği" tripodun gerçek yüksekliğinden çok farklıysa düzeltilir.
+  static const cameraHfovDeg = 67.0;
+  static const floorSmoothing = Duration(
+    milliseconds: 500,
+  ); // ID0 köşeleri (kamera sabit)
+  static const poseSmoothing = Duration(milliseconds: 100); // işaret pozları
+  static const floorJumpPx =
+      20.0; // ID0 bundan çok kayarsa tripod oynadı: hemen yenile
+  static const maxReprojectionPx =
+      2.0; // köşeler kareye bu kadar uymazsa tespit bozuk
+
   // --- Hareket sınıflandırma ---
   static const movingSpeedMps = 0.03; // altı = durgun
   static const turningRateDps = 15.0; // üstü = dönüyor
