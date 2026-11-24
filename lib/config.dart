@@ -1,0 +1,41 @@
+/// Saha eşikleri ve arayüz sözleşmesi — kaynak: SPEC.md.
+///
+/// Hepsi burada, kodun içinde sayı yok. Sahada ayarlanır, final
+/// değerlendirmesi başladıktan sonra DEĞİŞTİRİLMEZ (şartname §4.1).
+abstract final class Config {
+  // --- Robot ↔ telefon (BLE, Nordic UART tarzı) ---
+  static const robotName = 'CDTP79-ROBOT';
+  static const serviceUuid = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  static const commandUuid = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // write
+  static const telemetryUuid = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // notify
+  static const staleAfter = Duration(seconds: 2); // şartname: kopma ≤ 2 s
+  static const minTelemetryHz = 1.0; // şartname: 1 Hz
+
+  // --- ArUco (DICT_4X4_50) ---
+  static const markerFloor = 0, markerRobot = 1, markerBox = 2, markerStation = 3;
+  static const markerSizeM = {
+    markerFloor: 0.15,
+    markerRobot: 0.09,
+    markerBox: 0.045,
+    markerStation: 0.09,
+  };
+  static const markerHold = Duration(milliseconds: 500); // kaybolunca son konum
+
+  // --- Hareket sınıflandırma ---
+  static const movingSpeedMps = 0.03; // altı = durgun
+  static const turningRateDps = 15.0; // üstü = dönüyor
+  static const staticTurnRateDps = 10.0;
+  static const staticPitchDeg = 5.0;
+  static const recoveryPitchDeg = 8.0; // üstü = toparlanma
+
+  // --- Görev değerlendirme ---
+  static const balanceDuration = Duration(seconds: 30);
+  static const balanceMaxDriftM = 0.10;
+  static const balanceMaxPitchDeg = 15.0;
+  static const distanceMinM = 0.8, distanceMaxM = 1.2;
+  static const turnToleranceDeg = 20.0;
+  static const dockMaxDistanceM = 0.15;
+  static const dockMaxGap = Duration(seconds: 5);
+  static const integratedStartBalance = Duration(seconds: 5);
+  static const boxMaxDistanceFromRobotM = 0.15; // uzaklaşırsa "kutu düştü"
+}

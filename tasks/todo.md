@@ -7,13 +7,15 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
 
 ## Faz 1 — Temel + risk denemesi
 
-- [ ] **T1: Proje iskeleti telefonda açılıyor** · effort: **medium** · Boyut: M
-  - Açıklama: `flutter create` (org: `tr.edu.yildiz.cdtp79`), 7 paket eklenir, `config.dart`
-    (eşikler), 5 boş ekran ve aralarında gezinme, Android izinleri manifest'te.
+- [x] **T1: Proje iskeleti telefonda açılıyor** · effort: **medium** · Boyut: M
+  - Açıklama: `flutter create` (org: `tr.edu.yildiz.cdtp79`), `config.dart`
+    (eşikler), 5 boş ekran ve aralarında gezinme.
+    _Değişiklik:_ Paketler ve manifest izinleri, onları kullanan task'ta eklenir
+    (camera + opencv_dart + kamera izni → T2; BLE + izinler → T5; crypto/path_provider/wakelock → T11–T12).
   - Kabul:
-    - [ ] Uygulama Redmi Note 10S'ta açılıyor, 5 ekran arasında geçiliyor
-    - [ ] `config.dart` SPEC'teki tüm eşikleri tek yerde tutuyor
-    - [ ] `flutter analyze` uyarısız
+    - [x] Uygulama Redmi Note 10S'ta açılıyor, 5 ekran arasında geçiliyor
+    - [x] `config.dart` SPEC'teki tüm eşikleri tek yerde tutuyor
+    - [x] `flutter analyze` uyarısız
   - Doğrulama: `flutter run` → telefonda elle gezin; `flutter analyze`
   - Bağımlılık: yok
   - Dosyalar: `pubspec.yaml`, `lib/main.dart`, `lib/config.dart`, `lib/screens/*.dart`, `android/app/src/main/AndroidManifest.xml`

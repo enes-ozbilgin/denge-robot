@@ -1,30 +1,32 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cdtp79_app/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('5 ekran arasında gezinilebiliyor', (tester) async {
+    await tester.pumpWidget(const App());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Açılışta Bağlantı ekranı.
+    expect(find.widgetWithText(AppBar, 'Robot Bağlantısı'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    const tabs = {
+      'Kalibrasyon': 'Sahne Kalibrasyonu',
+      'Test': 'Görev Testi',
+      'Geçmiş': 'Test Geçmişi',
+      'Bağlantı': 'Robot Bağlantısı',
+    };
+    for (final MapEntry(key: tab, value: title) in tabs.entries) {
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, title), findsOneWidget, reason: tab);
+    }
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Sonuç ekranı sekme değil; Geçmiş'ten açılır.
+    await tester.tap(find.text('Geçmiş'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Örnek sonucu aç'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Test Sonucu'), findsOneWidget);
   });
 }
