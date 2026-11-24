@@ -133,11 +133,11 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Bağımlılık: T6 (yalnız `Pose` tipi), T3
   - Dosyalar: `lib/motion/classifier.dart`, `test/motion/classifier_test.dart`
 
-- [ ] **T8: Canlı Test ekranı** · effort: **medium** · Boyut: S
+- [x] **T8: Canlı Test ekranı** · effort: **medium** · Boyut: S
   - Açıklama: Kamera önizlemesi + işaret kutuları + durum etiketi ("İleri gidiyor",
     "Sola dönüyor"), eğim, şarj, bağlantı noktası.
   - Kabul:
-    - [ ] Kutu elle itilince etiket < 1 s içinde doğru değişiyor (S3)
+    - [x] Kutu elle itilince etiket < 1 s içinde doğru değişiyor (S3) — kullanıcı doğruladı
   - Doğrulama: Telefonda elle, SIM=1 ile
   - Not: Kamera kodu ortak `screens/camera_view.dart`'a taşındı (Kalibrasyon da kullanıyor).
     Kod hazır; etiket testi basılı işaretlerle (T6 testiyle birlikte) yapılacak.
@@ -151,18 +151,20 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
 
 ## Faz 5 — Görev değerlendirme (Ö4-3)
 
-- [ ] **T9: Görev değerlendirici (saf Dart)** · effort: **high** · Boyut: S
+- [x] **T9: Görev değerlendirici (saf Dart)** · effort: **high** · Boyut: S
   - Açıklama: 4 görev (Statik Denge, Yönlendirme, Şarj, Bütünleşik) için zaman serisi
     (konum + telemetri) → geçti/kaldı + ölçülen değerler + gerekçe. Otomatik bitiş koşulları.
   - Kabul:
-    - [ ] Her görev için en az bir "geçti" ve bir "kaldı" testi (SPEC tablosu)
-    - [ ] Sınır değerleri test edildi (0,79 m kaldı, 0,80 m geçti, 1,21 m kaldı)
-    - [ ] Kutu (ID2) robottan uzaklaşınca Bütünleşik görev "kaldı: kutu düştü"
-    - [ ] Test süresince > 2 s telemetri kesintisi → "kaldı: bağlantı koptu" (GRno §3.2;
+    - [x] Her görev için en az bir "geçti" ve bir "kaldı" testi (SPEC tablosu)
+    - [x] Sınır değerleri test edildi (0,79 m kaldı, 0,80 m geçti, 1,21 m kaldı)
+    - [x] Kutu (ID2) robottan uzaklaşınca Bütünleşik görev "kaldı: kutu düştü"
+    - [x] Test süresince > 2 s telemetri kesintisi → "kaldı: bağlantı koptu" (GRno §3.2;
       `LinkHealth.gaps` T5'te hazır)
   - Doğrulama: `flutter test test/tasks/`
   - Bağımlılık: T7
-  - Dosyalar: `lib/tasks/tasks.dart`, `lib/tasks/evaluator.dart`, `test/tasks/evaluator_test.dart`
+  - Dosyalar: `lib/tasks/evaluator.dart`, `test/tasks/evaluator_test.dart`
+  - Not: Yönlendirme = jürinin seçtiği komut (ileri/geri 1 m, sola/sağa 90°). Bütünleşik'te
+    "hedefe hareket" = başlangıçtan ≥ 0,5 m uzaklaşma (config). `Verdict.done` T10'da otomatik bitiş için.
 
 - [ ] **T10: Test akışı: seç → Başlat → Bitir → Sonuç** · effort: **medium** · Boyut: S
   - Açıklama: Görev seçimi, "Testi Başlat" = başlangıç zaman damgası, kronometre,

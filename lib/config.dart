@@ -61,5 +61,9 @@ abstract final class Config {
   static const dockMaxDistanceM = 0.15;
   static const dockMaxGap = Duration(seconds: 5);
   static const integratedStartBalance = Duration(seconds: 5);
+  // Bütünleşik görevde "hedefe hareket" sayılması için başlangıçtan en az uzaklaşma.
+  static const integratedMinTravelM = 0.5;
+  // Yönlendirme: robot hareket edip bu kadar durunca test kendiliğinden biter.
+  static const guidanceStopHold = Duration(seconds: 3);
   static const boxMaxDistanceFromRobotM = 0.15; // uzaklaşırsa "kutu düştü"
 }
