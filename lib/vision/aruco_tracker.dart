@@ -15,7 +15,8 @@ class Marker {
   /// sol-üst, sağ-üst, sağ-alt, sol-alt köşesi (işaret dönünce sıra da döner).
   final List<Offset> corners;
 
-  Offset get center => corners.reduce((a, b) => a + b) / corners.length.toDouble();
+  Offset get center =>
+      corners.reduce((a, b) => a + b) / corners.length.toDouble();
 }
 
 /// `DICT_4X4_50` işaretlerini 8-bit gri ton karelerde bulur.
@@ -47,7 +48,9 @@ class ArucoTracker {
     // sütunlarına denk gelir; ROI dışında kaldığı için önemsiz.
     buf.data.setRange(0, math.min(gray.length, stride * height), gray);
 
-    final roi = stride == width ? buf : buf.region(cv.Rect(0, 0, width, height));
+    final roi = stride == width
+        ? buf
+        : buf.region(cv.Rect(0, 0, width, height));
     final (corners, ids, rejected) = await _detector.detectMarkersAsync(roi);
     try {
       final idList = ids.toList();

@@ -17,7 +17,12 @@ Uint8List _scene(
   stride ??= width;
   final canvas = Uint8List(stride * height)..fillRange(0, stride * height, 255);
   for (final MapEntry(key: id, value: (x0, y0)) in markers.entries) {
-    final m = cv.arucoGenerateImageMarker(cv.PredefinedDictionaryType.DICT_4X4_50, id, _side, 1);
+    final m = cv.arucoGenerateImageMarker(
+      cv.PredefinedDictionaryType.DICT_4X4_50,
+      id,
+      _side,
+      1,
+    );
     final px = m.data;
     for (var y = 0; y < _side; y++) {
       final row = (y0 + y) * stride + x0;
@@ -57,18 +62,26 @@ void main() {
       // Android Y düzleminde son satırın dolgusu çoğu zaman yoktur.
       final short = Uint8List.sublistView(full, 0, stride * 479 + 640);
 
-      final found = await tracker.detect(short, width: 640, height: 480, stride: stride);
+      final found = await tracker.detect(
+        short,
+        width: 640,
+        height: 480,
+        stride: stride,
+      );
 
       expect(found.single.id, 1);
       expect(found.single.center.dx, closeTo(560, 3));
       expect(found.single.center.dy, closeTo(360, 3));
     });
 
-    test('ardışık karelerde tampon yeniden kullanılır, eski kare sızmaz', () async {
-      await tracker.detect(_scene({0: (100, 100)}), width: 640, height: 480);
-      final found = await tracker.detect(_scene({}), width: 640, height: 480);
-      expect(found, isEmpty);
-    });
+    test(
+      'ardışık karelerde tampon yeniden kullanılır, eski kare sızmaz',
+      () async {
+        await tracker.detect(_scene({0: (100, 100)}), width: 640, height: 480);
+        final found = await tracker.detect(_scene({}), width: 640, height: 480);
+        expect(found, isEmpty);
+      },
+    );
   });
 
   test('FpsCounter son 1 saniyedeki kareleri sayar', () {

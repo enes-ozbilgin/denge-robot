@@ -53,7 +53,10 @@ class _HomeState extends State<_Home> {
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.bluetooth), label: 'Bağlantı'),
-          NavigationDestination(icon: Icon(Icons.center_focus_strong), label: 'Kalibrasyon'),
+          NavigationDestination(
+            icon: Icon(Icons.center_focus_strong),
+            label: 'Kalibrasyon',
+          ),
           NavigationDestination(icon: Icon(Icons.play_circle), label: 'Test'),
           NavigationDestination(icon: Icon(Icons.history), label: 'Geçmiş'),
         ],

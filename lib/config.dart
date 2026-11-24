@@ -12,7 +12,10 @@ abstract final class Config {
   static const minTelemetryHz = 1.0; // şartname: 1 Hz
 
   // --- ArUco (DICT_4X4_50) ---
-  static const markerFloor = 0, markerRobot = 1, markerBox = 2, markerStation = 3;
+  static const markerFloor = 0,
+      markerRobot = 1,
+      markerBox = 2,
+      markerStation = 3;
   static const markerSizeM = {
     markerFloor: 0.15,
     markerRobot: 0.09,

@@ -41,7 +41,8 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
         back,
         ResolutionPreset.medium, // ~640×480: ArUco için yeterli, hızlı
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.yuv420, // Android + iOS: planes[0] = Y (gri ton)
+        imageFormatGroup:
+            ImageFormatGroup.yuv420, // Android + iOS: planes[0] = Y (gri ton)
       );
       await cam.initialize();
       if (_disposed) return;
@@ -91,7 +92,9 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Sahne Kalibrasyonu')),
       body: switch ((_error, cam)) {
-        (final String e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(e))),
+        (final String e, _) => Center(
+          child: Padding(padding: const EdgeInsets.all(24), child: Text(e)),
+        ),
         (_, final CameraController c) when c.value.isInitialized => Column(
           children: [
             AspectRatio(
@@ -101,7 +104,11 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                 children: [
                   CameraPreview(c),
                   CustomPaint(
-                    painter: _MarkerPainter(_markers, _image, c.description.sensorOrientation),
+                    painter: _MarkerPainter(
+                      _markers,
+                      _image,
+                      c.description.sensorOrientation,
+                    ),
                   ),
                 ],
               ),
@@ -140,13 +147,21 @@ class _MarkerPainter extends CustomPainter {
     for (final m in markers) {
       final pts = [
         for (final c in m.corners)
-          toPortrait(c, image, sensorOrientation).scale(size.width, size.height),
+          toPortrait(
+            c,
+            image,
+            sensorOrientation,
+          ).scale(size.width, size.height),
       ];
       canvas.drawPath(Path()..addPolygon(pts, true), stroke);
       TextPainter(
           text: TextSpan(
             text: ' ID ${m.id} ',
-            style: const TextStyle(color: Colors.black, backgroundColor: Colors.greenAccent, fontSize: 18),
+            style: const TextStyle(
+              color: Colors.black,
+              backgroundColor: Colors.greenAccent,
+              fontSize: 18,
+            ),
           ),
           textDirection: .ltr,
         )
