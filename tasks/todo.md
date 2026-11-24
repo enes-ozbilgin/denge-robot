@@ -1,0 +1,203 @@
+# Task List — ÇDTP Grup 79 Mobil Uygulama
+
+Plan: `tasks/plan.md`. Her task bitince: `flutter analyze` + `flutter test` temiz,
+ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
+
+---
+
+## Faz 1 — Temel + risk denemesi
+
+- [ ] **T1: Proje iskeleti telefonda açılıyor** · effort: **medium** · Boyut: M
+  - Açıklama: `flutter create` (org: `tr.edu.yildiz.cdtp79`), 7 paket eklenir, `config.dart`
+    (eşikler), 5 boş ekran ve aralarında gezinme, Android izinleri manifest'te.
+  - Kabul:
+    - [ ] Uygulama Redmi Note 10S'ta açılıyor, 5 ekran arasında geçiliyor
+    - [ ] `config.dart` SPEC'teki tüm eşikleri tek yerde tutuyor
+    - [ ] `flutter analyze` uyarısız
+  - Doğrulama: `flutter run` → telefonda elle gezin; `flutter analyze`
+  - Bağımlılık: yok
+  - Dosyalar: `pubspec.yaml`, `lib/main.dart`, `lib/config.dart`, `lib/screens/*.dart`, `android/app/src/main/AndroidManifest.xml`
+
+- [ ] **T2: ArUco canlı tespit denemesi (spike)** · effort: **max** · Boyut: S
+  - Açıklama: Kamera kare akışı → `opencv_dart` ArucoDetector (`DICT_4X4_50`) → bulunan
+    ID'ler ve köşeler önizleme üstüne çizilir, fps gösterilir. En riskli bağımlılık burada doğrulanır.
+  - Kabul:
+    - [ ] Ekrana tutulan basılı ID 0 ve ID 1 işaretleri doğru ID ile çerçeveleniyor
+    - [ ] Analiz hızı ≥ 10 fps (640×480)
+    - [ ] Release APK derleniyor (`flutter build apk --release`) — FFI kütüphanesi pakete giriyor
+  - Doğrulama: Telefonda elle; fps sayacı ekranda. **Başarısızsa dur → B planı kararı (plan.md Risks).**
+  - Bağımlılık: T1
+  - Dosyalar: `lib/vision/aruco_tracker.dart`, `lib/screens/calibration_screen.dart`
+
+### Checkpoint 1
+- [ ] Uygulama telefonda çalışıyor, ArUco ≥ 10 fps
+- [ ] opencv_dart kararı verildi (devam / B planı) — **insan onayı**
+
+---
+
+## Faz 2 — Robot bağlantısı (Ö4-1)
+
+- [ ] **T3: Telemetri modeli + bağlantı durumu (saf Dart)** · effort: **high** · Boyut: S
+  - Açıklama: JSON satırı → `Telemetry`; eksik/bozuk alan çökertmez. `LinkHealth`: son paket
+    zamanından "canlı / koptu (> 2 s)" kararı, `seq` atlamasından kayıp paket sayısı, ölçülen Hz.
+  - Kabul:
+    - [ ] SPEC'teki örnek paket doğru ayrışıyor; `steps_*` yoksa da çalışıyor
+    - [ ] 2,1 s paket gelmezse `stale=true`, paket gelince `false`
+    - [ ] Hz ölçümü 10 Hz akışta 9–11 arası
+  - Doğrulama: `flutter test test/robot/`
+  - Bağımlılık: T1
+  - Dosyalar: `lib/robot/telemetry.dart`, `lib/robot/link_health.dart`, `test/robot/telemetry_test.dart`
+
+- [ ] **T4: Simülasyon modu + canlı Bağlantı ekranı** · effort: **medium** · Boyut: S
+  - Açıklama: `RobotLink` arayüzü + `SimLink` (10 Hz sahte eğim/şarj; butonla "kopma" taklidi).
+    Bağlantı ekranı: eğim, şarj %, şarj oluyor mu, Hz, son paket yaşı; > 2 s'de kırmızı.
+  - Kabul:
+    - [ ] `--dart-define=SIM=1` ile değerler ekranda canlı akıyor
+    - [ ] "Kopma taklidi" → 2 s içinde kırmızı uyarı; geri gelince yeşil
+  - Doğrulama: `flutter run --dart-define=SIM=1` telefonda
+  - Bağımlılık: T3
+  - Dosyalar: `lib/robot/robot_link.dart`, `lib/robot/sim_link.dart`, `lib/screens/connection_screen.dart`
+
+- [ ] **T5: Gerçek BLE bağlantısı** · effort: **max** · Boyut: M
+  - Açıklama: `BleLink` (`flutter_blue_plus`): Android 12+ izinleri, `CDTP79-ROBOT` tarama,
+    bağlanma, telemetri notify aboneliği, satır birleştirme, otomatik yeniden bağlanma,
+    `PING`/`DOCK` yazma. Kopma olayları loglanır.
+  - Kabul:
+    - [ ] Sahte robot (ESP32 sahte firmware **veya** başka telefonda nRF Connect ile aynı UUID'li yayın) bulunup bağlanıyor
+    - [ ] Telemetri ≥ 1 Hz ekranda; cihaz kapatılıp açılınca kendiliğinden yeniden bağlanıyor
+    - [ ] İzin reddedilince anlaşılır Türkçe mesaj (sessizce boş tarama değil)
+  - Doğrulama: Telefonda sahte BLE çevre birimiyle elle
+  - Bağımlılık: T4, **Açık Soru 1 (sözleşme)**
+  - Dosyalar: `lib/robot/ble_link.dart`, `lib/screens/connection_screen.dart`, `AndroidManifest.xml`
+
+### Checkpoint 2
+- [ ] `flutter test` yeşil; sim + gerçek BLE ile canlı eğim/şarj; 2 s kopma uyarısı çalışıyor (S1, S2)
+
+---
+
+## Faz 3 — Görüntü
+
+- [ ] **T6: Zemin üzerinde metre cinsinden konum** · effort: **max** · Boyut: M
+  - Açıklama: `solvePnP` ile her işaretin kameraya göre pozu → ID0 (zemin referansı, 15 cm)
+    koordinatına çevrilir → (x, y, yaw). EMA yumuşatma; işaret ≤ 0,5 s kaybolursa son konum tutulur.
+    Kalibrasyon ekranı: 4 işaretten hangileri görünüyor (sahne kontrolü).
+  - Kabul:
+    - [ ] Dönüşüm matematiği birim testli (bilinen poz → bilinen x, y, yaw)
+    - [ ] ID1'li kutu şeritmetreyle 1,00 m itilince uygulama 0,90–1,10 m okuyor (3 denemede 3)
+    - [ ] Kutu 90° döndürülünce yaw farkı 70°–110°
+  - Doğrulama: `flutter test test/vision/`; tripod + şeritmetre ile elle
+  - Bağımlılık: T2
+  - Dosyalar: `lib/vision/pose.dart`, `lib/vision/aruco_tracker.dart`, `lib/screens/calibration_screen.dart`, `test/vision/pose_test.dart`
+
+---
+
+## Faz 4 — Hareket (Ö4-2)
+
+- [ ] **T7: Hareket/yön sınıflandırıcı (saf Dart)** · effort: **high** · Boyut: S
+  - Açıklama: Son ~0,5 s konum geçmişi + eğim → {statik denge, hareket, dönüş, toparlanma} ve
+    {ileri, geri, sol, sağ}. Eşikler `config.dart`'tan (hız 3 cm/s, dönüş 15°/s, eğim 8°).
+  - Kabul:
+    - [ ] Plan PDF'indeki 4 kuralın her biri için en az bir test
+    - [ ] İleri/geri ayrımı robotun baktığı yöne göre (yaw), kameraya göre değil
+  - Doğrulama: `flutter test test/motion/`
+  - Bağımlılık: T6 (yalnız `Pose` tipi), T3
+  - Dosyalar: `lib/motion/classifier.dart`, `test/motion/classifier_test.dart`
+
+- [ ] **T8: Canlı Test ekranı** · effort: **medium** · Boyut: S
+  - Açıklama: Kamera önizlemesi + işaret kutuları + durum etiketi ("İleri gidiyor",
+    "Sola dönüyor"), eğim, şarj, bağlantı noktası.
+  - Kabul:
+    - [ ] Kutu elle itilince etiket < 1 s içinde doğru değişiyor (S3)
+  - Doğrulama: Telefonda elle, SIM=1 ile
+  - Bağımlılık: T7, T4
+  - Dosyalar: `lib/screens/test_screen.dart`
+
+### Checkpoint 3
+- [ ] Sim telemetri + gerçek kamera ile canlı hareket/yön etiketi — **insan onayı**
+
+---
+
+## Faz 5 — Görev değerlendirme (Ö4-3)
+
+- [ ] **T9: Görev değerlendirici (saf Dart)** · effort: **high** · Boyut: S
+  - Açıklama: 4 görev (Statik Denge, Yönlendirme, Şarj, Bütünleşik) için zaman serisi
+    (konum + telemetri) → geçti/kaldı + ölçülen değerler + gerekçe. Otomatik bitiş koşulları.
+  - Kabul:
+    - [ ] Her görev için en az bir "geçti" ve bir "kaldı" testi (SPEC tablosu)
+    - [ ] Sınır değerleri test edildi (0,79 m kaldı, 0,80 m geçti, 1,21 m kaldı)
+    - [ ] Kutu (ID2) robottan uzaklaşınca Bütünleşik görev "kaldı: kutu düştü"
+  - Doğrulama: `flutter test test/tasks/`
+  - Bağımlılık: T7
+  - Dosyalar: `lib/tasks/tasks.dart`, `lib/tasks/evaluator.dart`, `test/tasks/evaluator_test.dart`
+
+- [ ] **T10: Test akışı: seç → Başlat → Bitir → Sonuç** · effort: **medium** · Boyut: S
+  - Açıklama: Görev seçimi, "Testi Başlat" = başlangıç zaman damgası, kronometre,
+    "Testi Bitir" veya otomatik bitiş, Sonuç ekranında karar + değerler.
+  - Kabul:
+    - [ ] Kronometre jüri kronometresiyle ±2 s içinde (60 s'lik testte)
+    - [ ] SIM=1 + itilen kutu ile 4 görevin her biri uçtan uca sonuç veriyor
+  - Doğrulama: Telefonda elle + kronometre
+  - Bağımlılık: T9, T8
+  - Dosyalar: `lib/screens/test_screen.dart`, `lib/screens/result_screen.dart`
+
+---
+
+## Faz 6 — Kayıt (Ö4-4)
+
+- [ ] **T11: Test sırasında video + log kaydı** · effort: **max** · Boyut: M
+  - Açıklama: Başlat'ta video kaydı başlar, kare analizi sürerken devam eder. Cihaz
+    desteklemezse yedek: 2 fps JPEG. `log.jsonl` (10 Hz konum, telemetri, olaylar, zaman damgası).
+    Test klasörü: `tests/<tarih-saat>_<görev>/`.
+  - Kabul:
+    - [ ] Redmi Note 10S'ta kayıt sırasında analiz ≥ 8 fps sürüyor (yoksa JPEG yedeği devrede)
+    - [ ] Klasörde `video.mp4` (veya `frames/`) + `log.jsonl` oluşuyor, oynatılabiliyor
+  - Doğrulama: Telefonda 60 s test → dosyaları `adb pull` ile incele
+  - Bağımlılık: T10
+  - Dosyalar: `lib/recording/recorder.dart`, `lib/screens/test_screen.dart`
+
+- [ ] **T12: result.json + hash zinciri + Doğrula** · effort: **high** · Boyut: S
+  - Açıklama: Video/log/result SHA-256'ları `result.json`'a; `result.json` özeti + önceki
+    testin özeti `ledger.jsonl`'e. "Doğrula" tüm zinciri yeniden hesaplar. Uygulamada düzenleme yolu yok.
+  - Kabul:
+    - [ ] Testte: dosyada tek byte değişince Doğrula "BOZUK: <test>" diyor
+    - [ ] Ortadaki bir test silinince zincir kırığı yakalanıyor
+  - Doğrulama: `flutter test test/recording/`
+  - Bağımlılık: T11
+  - Dosyalar: `lib/recording/ledger.dart`, `lib/screens/result_screen.dart`, `test/recording/ledger_test.dart`
+
+- [ ] **T13: Geçmiş ekranı + HTML rapor** · effort: **medium** · Boyut: S
+  - Açıklama: Tüm testlerin listesi (tarih, görev, karar), seçilen test için Sonuç ekranı;
+    `report.html` (test adı, tarih, süre, mesafe, karar, hash'ler) klasöre yazılır.
+  - Kabul:
+    - [ ] Geçmişte tüm testler görünüyor; HTML telefonda tarayıcıda açılıyor
+  - Doğrulama: Telefonda elle
+  - Bağımlılık: T12
+  - Dosyalar: `lib/recording/report.dart`, `lib/screens/history_screen.dart`
+
+### Checkpoint 4
+- [ ] S1–S7 simülasyon modunda sağlanıyor; tamper testi yakalıyor — **insan onayı**
+
+---
+
+## Faz 7 — Entegrasyon (robot hazır olunca)
+
+- [ ] **T14: Gerçek robotla entegrasyon** · effort: **high** · Boyut: S
+  - Açıklama: EHM ile sözleşme son kontrolü, gerçek ESP32 telemetrisi, robot üstünde ID1,
+    kutuda ID2, istasyonda ID3; eşikler sahada `config.dart`'ta ayarlanır.
+  - Kabul:
+    - [ ] 4 görev gerçek robotla en az birer kez doğru karar veriyor
+    - [ ] 10 dakikalık bağlantıda 2 s'den uzun kopma yok
+  - Doğrulama: Sahada elle + log
+  - Bağımlılık: T13, robot, Açık Soru 1–2
+  - Dosyalar: `lib/config.dart`, gerekirse `lib/robot/telemetry.dart`
+
+- [ ] **T15: Final protokolüyle prova + eşik kilidi** · effort: **medium** · Boyut: XS
+  - Açıklama: Ö4 4 alt test + Ö5 4 tur prova, proje pazarı ışığında. Sonra eşikler kilitlenir (git tag).
+  - Kabul:
+    - [ ] Ö4'ün 4 maddesi + Ö5'in 4 turu kayıt üretti, Doğrula temiz
+    - [ ] `git tag final-config`
+  - Doğrulama: Prova kayıtları
+  - Bağımlılık: T14
+
+### Checkpoint 5 — Final
+- [ ] Ö4 = 20/20 provada; eşikler kilitli; Sonuç Raporu için ekran görüntüleri alındı
