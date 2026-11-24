@@ -39,19 +39,21 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
 
 ### Checkpoint 1
 - [x] Uygulama telefonda çalışıyor, ArUco ≥ 10 fps
-- [ ] opencv_dart kararı verildi (devam / B planı) — **insan onayı**
+- [x] opencv_dart kararı verildi (devam / B planı) — **insan onayı** → devam (2026-11-24)
 
 ---
 
 ## Faz 2 — Robot bağlantısı (Ö4-1)
 
-- [ ] **T3: Telemetri modeli + bağlantı durumu (saf Dart)** · effort: **high** · Boyut: S
+- [x] **T3: Telemetri modeli + bağlantı durumu (saf Dart)** · effort: **high** · Boyut: S
   - Açıklama: JSON satırı → `Telemetry`; eksik/bozuk alan çökertmez. `LinkHealth`: son paket
     zamanından "canlı / koptu (> 2 s)" kararı, `seq` atlamasından kayıp paket sayısı, ölçülen Hz.
   - Kabul:
-    - [ ] SPEC'teki örnek paket doğru ayrışıyor; `steps_*` yoksa da çalışıyor
-    - [ ] 2,1 s paket gelmezse `stale=true`, paket gelince `false`
-    - [ ] Hz ölçümü 10 Hz akışta 9–11 arası
+    - [x] SPEC'teki örnek paket doğru ayrışıyor; `steps_*` yoksa da çalışıyor
+    - [x] 2,1 s paket gelmezse `stale=true`, paket gelince `false`
+    - [x] Hz ölçümü 10 Hz akışta 9–11 arası
+  - Not: Bozuk satır → `null` (atlanır). İsteğe bağlı alanlar `raw` içinde. Hz 2 s pencereden
+    (1 Hz akışta 1 s pencere 0/1/2 zıplıyor). Zaman `Duration` olarak dışarıdan verilir.
   - Doğrulama: `flutter test test/robot/`
   - Bağımlılık: T1
   - Dosyalar: `lib/robot/telemetry.dart`, `lib/robot/link_health.dart`, `test/robot/telemetry_test.dart`
