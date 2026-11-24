@@ -70,8 +70,12 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
 
 - [ ] **T5: Gerçek BLE bağlantısı** · effort: **max** · Boyut: M
   - Açıklama: `BleLink` (`flutter_blue_plus`): Android 12+ izinleri, `CDTP79-ROBOT` tarama,
-    bağlanma, telemetri notify aboneliği, satır birleştirme, otomatik yeniden bağlanma,
-    `PING`/`DOCK` yazma. Kopma olayları loglanır.
+    bağlanma, telemetri notify aboneliği, satır birleştirme, otomatik yeniden bağlanma.
+    Kopma olayları loglanır. (`PING`/`DOCK` yazma çıkarıldı: GRno'da telefon → robot kanalı yok.)
+  - Sözleşme sapmalarına dayanıklılık (kullanıcı isteği, 2026-11-24): ad tutmazsa elle seçim,
+    farklı notify UUID, MTU 23 parçaları, satır sonu yok, NUL, GATT önbelleği, izin/Bluetooth kapalı,
+    "Tanılama" (ham satır + ayrıştırma hatası + olay günlüğü). Sahte robot: `tool/fake_robot.py`,
+    `tool/fake_robot_esp32/`.
   - Kabul:
     - [ ] Sahte robot (ESP32 sahte firmware **veya** başka telefonda nRF Connect ile aynı UUID'li yayın) bulunup bağlanıyor
     - [ ] Telemetri ≥ 1 Hz ekranda; cihaz kapatılıp açılınca kendiliğinden yeniden bağlanıyor
@@ -136,6 +140,8 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
     - [ ] Her görev için en az bir "geçti" ve bir "kaldı" testi (SPEC tablosu)
     - [ ] Sınır değerleri test edildi (0,79 m kaldı, 0,80 m geçti, 1,21 m kaldı)
     - [ ] Kutu (ID2) robottan uzaklaşınca Bütünleşik görev "kaldı: kutu düştü"
+    - [ ] Test süresince > 2 s telemetri kesintisi → "kaldı: bağlantı koptu" (GRno §3.2;
+      `LinkHealth.gaps` T5'te hazır)
   - Doğrulama: `flutter test test/tasks/`
   - Bağımlılık: T7
   - Dosyalar: `lib/tasks/tasks.dart`, `lib/tasks/evaluator.dart`, `test/tasks/evaluator_test.dart`

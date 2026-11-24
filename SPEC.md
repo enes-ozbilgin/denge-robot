@@ -72,11 +72,20 @@ Her modül için ayrıntılı spec, sırası geldiğinde `SPEC-<module-id>.md` o
 State yönetimi için ek paket yok: Flutter'ın kendi `ValueNotifier` / `ChangeNotifier`'ı.
 PDF dışa aktarma yok, HTML rapor yeterli (gerekirse sonra eklenir).
 
-## Robot ↔ Telefon Arayüz Sözleşmesi (EHM ile birlikte dondurulacak)
+## Robot ↔ Telefon Arayüz Sözleşmesi
 
-- BLE GATT sunucusu robotta. Cihaz adı `CDTP79-ROBOT`.
-- Servis `6e400001-b5a3-f393-e0a9-e50e24dcca9e`; telemetri (notify) `6e400003-…`; komut (write) `6e400002-…`
-- Telemetri: tek satır JSON, < 180 bayt, hedef 10 Hz (şart ≥ 1 Hz):
+Varsayılan: GRno raporu §3.1.3 (ekipçe onaylı; robotun ESP32'si BLE ile yayınlar).
+Robot hazır olunca T14'te doğrulanır; sapma olursa uygulama "Tanılama"da nedenini gösterir.
+
+- BLE GATT sunucusu robotun ESP32'sinde. Cihaz adı `CDTP79-ROBOT`; adında `CDTP79` geçen
+  cihaza kendiliğinden bağlanılır, geçmeyen "Yakındaki cihazlar"dan elle seçilir
+  (yalnız UART UUID'sine göre otomatik bağlanılmaz: salonda başka ekiplerin ESP32'leri de olabilir).
+- Servis `6e400001-b5a3-f393-e0a9-e50e24dcca9e`; telemetri (notify) `6e400003-…`.
+  Telemetri karakteristiği farklıysa ilk özel notify karakteristiği kullanılır.
+- Robot MTU 517 kabul etmeli (`BLEDevice::setMTU(517)`); yoksa 20 bayttan uzun satır kesilir.
+  Robot satırı kendisi 20 baytlık parçalara bölerse de olur.
+- Telemetri: tek satır JSON, < 180 bayt, `\n` ile biter (yoksa `{…}` sınırından ayrılır),
+  hedef 5 Hz (GRno; 10 Hz'e kadar sorun yok), şart ≥ 1 Hz:
 
 ```json
 {"t":123456,"seq":812,"pitch":-1.8,"yaw":92.4,"bat_v":11.62,"bat_pct":78,"chg":1,"docked":1,"mode":"DOCK","cmd":"STOP","steps_l":10432,"steps_r":10398}
@@ -84,7 +93,10 @@ PDF dışa aktarma yok, HTML rapor yeterli (gerekirse sonra eklenir).
 
 - Uygulama **zorunlu** olarak yalnız `t, seq, pitch, bat_pct, chg` alanlarına dayanır; diğerleri varsa gösterilir.
   (Motor tipi — step / DC — henüz kesin değil; `steps_*` olmayabilir.)
-- Telefon → robot: yalnız `{"c":"PING"}` ve `{"c":"DOCK"}`. **Hareket komutu telefondan gönderilmez** (şartname §5.1).
+- Telefon → robot: GRno'da kanal yok; uygulama yalnız dinler. (Komut karakteristiği
+  `6e400002-…` ileride gerekirse diye ayrılmış.) **Hareket komutu telefondan gönderilmez** (şartname §5.1).
+- Kopma: > 2 s veri gelmezse uygulama uyarır; GRno'ya göre test sırasında olursa görev "kaldı" (T9).
+- Robotsuz deneme: `tool/fake_robot.py` (Windows PC'den BLE) veya `tool/fake_robot_esp32/` (herhangi bir ESP32).
 
 ## Commands
 
@@ -151,7 +163,7 @@ class Telemetry {
 
 ## Open Questions
 
-1. Arayüz sözleşmesi EHM arkadaşla donduruldu mu? (UUID'ler, JSON alanları, 10 Hz)
-2. Robot ESP32 mi kesin? BLE'yi robotun ESP32'si mi yayınlayacak, yoksa ayrı bir köprü mü?
+1. ~~Arayüz sözleşmesi donduruldu mu?~~ → GRno §3.1.3 varsayılan (2026-11-24); robot hazır olunca T14'te doğrulanır.
+2. ~~Robot ESP32 mi?~~ → Evet, ESP32-WROOM-32, BLE (2026-11-24).
 3. ArUco işaretleri (A4 baskı, ID0–ID3) kimin sorumluluğunda basılacak?
 4. iOS derlemesi için ekipte Mac erişimi var mı? Yoksa iOS "kod hazır, derlenmedi" olarak raporlanır.

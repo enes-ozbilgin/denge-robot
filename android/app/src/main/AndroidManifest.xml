@@ -1,6 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- BLE: robot telemetrisi. Android 12+ taramada konum istemez (neverForLocation). -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Android 11 ve altı: BLE taraması konum izniyle çalışır. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="28" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <application
-        android:label="cdtp79_app"
+        android:label="ÇDTP79 İzleme"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

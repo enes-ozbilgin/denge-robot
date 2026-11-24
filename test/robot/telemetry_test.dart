@@ -56,6 +56,22 @@ void main() {
         expect(Telemetry.tryParse(bad), isNull, reason: bad);
       }
     });
+
+    test('parse hatası nedenini söyler (tanılama ekranı için)', () {
+      Matcher says(String s) => throwsA(
+        isA<FormatException>().having((e) => e.message, 'message', contains(s)),
+      );
+      expect(() => Telemetry.parse('çöp'), says('JSON'));
+      expect(() => Telemetry.parse('[1]'), says('nesne'));
+      expect(
+        () => Telemetry.parse('{"t":1,"pitch":0,"bat_pct":5,"chg":0}'),
+        says('"seq" yok'),
+      );
+      expect(
+        () => Telemetry.parse('{"t":1,"seq":1,"pitch":"x","bat_pct":5}'),
+        says('"pitch" sayı değil'),
+      );
+    });
   });
 
   group('LinkHealth', () {
@@ -82,6 +98,15 @@ void main() {
         }
       }
       expect(h.hz(_ms(4900 + 2100)), 0);
+    });
+
+    test('2 s üstü veri kesintileri kaydedilir (Ö4-1 raporu için)', () {
+      final h = LinkHealth()
+        ..onPacket(_pkt(1), Duration.zero)
+        ..onPacket(_pkt(2), _ms(1500))
+        ..onPacket(_pkt(3), _ms(5000))
+        ..onPacket(_pkt(4), _ms(7000)); // tam 2 s: kesinti sayılmaz
+      expect(h.gaps, [_ms(3500)]);
     });
 
     test('1 Hz akış 1 Hz ölçülür (şartname alt sınırı)', () {

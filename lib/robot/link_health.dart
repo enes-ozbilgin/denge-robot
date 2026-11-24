@@ -17,7 +17,12 @@ class LinkHealth {
   /// `seq` atlamalarından hesaplanan kayıp paket sayısı.
   int lost = 0;
 
+  /// [Config.staleAfter]'dan uzun süren veri kesintileri (şartname: kopma ≤ 2 s).
+  final gaps = <Duration>[];
+
   void onPacket(Telemetry p, Duration now) {
+    final at = lastAt;
+    if (at != null && now - at > Config.staleAfter) gaps.add(now - at);
     final prev = last;
     // seq geri gider/tekrarlarsa (robot reset, çift paket) kayıp sayılmaz.
     if (prev != null && p.seq > prev.seq + 1) lost += p.seq - prev.seq - 1;

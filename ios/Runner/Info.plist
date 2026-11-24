@@ -7,9 +7,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Cdtp79 App</string>
+	<string>ÇDTP79 İzleme</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Robotun görev sırasındaki hareketini ölçmek için kamera kullanılır.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Robottan eğim ve batarya bilgisini almak için Bluetooth kullanılır.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

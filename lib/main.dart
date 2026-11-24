@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'robot/ble_link.dart';
+import 'robot/robot_link.dart';
+import 'robot/sim_link.dart';
 import 'screens/calibration_screen.dart';
 import 'screens/connection_screen.dart';
 import 'screens/history_screen.dart';
@@ -11,6 +14,8 @@ Future<void> main() async {
   // Telefon test boyunca tripodda sabit; tek yön = kamera ↔ ekran dönüşümü basit.
   // ponytail: yatay tripod gerekirse (daha geniş görüş) burası ve toPortrait değişir.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Uygulama açılır açılmaz robotu aramaya başlar; sekme değişse de bağlantı sürer.
+  robot = RobotConnection(simMode ? SimLink() : BleLink());
   runApp(const App());
 }
 

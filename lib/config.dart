@@ -3,8 +3,10 @@
 /// Hepsi burada, kodun içinde sayı yok. Sahada ayarlanır, final
 /// değerlendirmesi başladıktan sonra DEĞİŞTİRİLMEZ (şartname §4.1).
 abstract final class Config {
-  // --- Robot ↔ telefon (BLE, Nordic UART tarzı) ---
+  // --- Robot ↔ telefon (BLE, Nordic UART tarzı; GRno §3.1.3) ---
   static const robotName = 'CDTP79-ROBOT';
+  // Adında bu geçen cihaza kendiliğinden bağlanılır.
+  static const robotNameKey = 'CDTP79';
   static const serviceUuid = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   static const commandUuid = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // write
   static const telemetryUuid = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // notify
