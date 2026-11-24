@@ -139,6 +139,8 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Kabul:
     - [ ] Kutu elle itilince etiket < 1 s içinde doğru değişiyor (S3)
   - Doğrulama: Telefonda elle, SIM=1 ile
+  - Not: Kamera kodu ortak `screens/camera_view.dart`'a taşındı (Kalibrasyon da kullanıyor).
+    Kod hazır; etiket testi basılı işaretlerle (T6 testiyle birlikte) yapılacak.
   - Bağımlılık: T7, T4
   - Dosyalar: `lib/screens/test_screen.dart`
 
