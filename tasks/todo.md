@@ -217,12 +217,16 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Bağımlılık: T11
   - Dosyalar: `lib/recording/ledger.dart`, `lib/screens/result_screen.dart`, `test/recording/ledger_test.dart`
 
-- [ ] **T13: Geçmiş ekranı + HTML rapor** · effort: **medium** · Boyut: S
+- [x] **T13: Geçmiş ekranı + HTML rapor** · effort: **medium** · Boyut: S
   - Açıklama: Tüm testlerin listesi (tarih, görev, karar), seçilen test için Sonuç ekranı;
     `report.html` (test adı, tarih, süre, mesafe, karar, hash'ler) klasöre yazılır.
   - Kabul:
-    - [ ] Geçmişte tüm testler görünüyor; HTML telefonda tarayıcıda açılıyor
+    - [x] Geçmişte tüm testler görünüyor; HTML telefonda tarayıcıda açılıyor
+      _(2026-11-25, Redmi Note 10S release: Geçmiş listesi + Sonuç → "Raporu tarayıcıda aç" → Chrome)_
   - Doğrulama: Telefonda elle
+  - Not: `report.html`, `result.json`'dan önce yazılıp mühüre girer (değişirse Doğrula "BOZUK").
+    Açma: önbelleğe kopya + FileProvider + `MainActivity`'de `cdtp79/open` kanalı (yeni paket yok).
+    T13 öncesi kayıtlarda rapor yok; sonradan eklenmez (klasöre dosya eklemek "fazla" sayılır).
   - Bağımlılık: T12
   - Dosyalar: `lib/recording/report.dart`, `lib/screens/history_screen.dart`
 
