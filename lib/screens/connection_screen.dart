@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../robot/ble_link.dart';
 import '../robot/robot_link.dart';
 import '../robot/sim_link.dart';
+import '../ui/theme.dart';
 
 /// Robot bağlantısı: canlı eğim, şarj, paket hızı; > 2 s sessizlikte kırmızı.
 /// Robot sözleşmeden saparsa "Tanılama" nedenini gösterir.
@@ -77,7 +78,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          color: stale ? scheme.errorContainer : Colors.green.shade100,
+          color: stale ? scheme.errorContainer : AppColors.okContainer,
           child: ListTile(
             leading: Icon(stale ? Icons.link_off : Icons.link),
             title: Text(stale ? 'Bağlantı koptu (> 2 s veri yok)' : 'Canlı'),

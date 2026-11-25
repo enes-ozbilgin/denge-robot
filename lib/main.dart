@@ -8,6 +8,7 @@ import 'screens/calibration_screen.dart';
 import 'screens/connection_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/test_screen.dart';
+import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +27,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'ÇDTP79 İzleme',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.teal)),
+      theme: appTheme(),
       home: const _Home(),
     );
   }
@@ -53,18 +54,26 @@ class _HomeState extends State<_Home> {
         2 => const TestScreen(),
         _ => const HistoryScreen(),
       },
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.bluetooth), label: 'Bağlantı'),
-          NavigationDestination(
-            icon: Icon(Icons.center_focus_strong),
-            label: 'Kalibrasyon',
-          ),
-          NavigationDestination(icon: Icon(Icons.play_circle), label: 'Test'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Geçmiş'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (i) => setState(() => _tab = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.bluetooth),
+              label: 'Bağlantı',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.center_focus_strong),
+              label: 'Kalibrasyon',
+            ),
+            NavigationDestination(icon: Icon(Icons.play_circle), label: 'Test'),
+            NavigationDestination(icon: Icon(Icons.history), label: 'Geçmiş'),
+          ],
+        ),
       ),
     );
   }

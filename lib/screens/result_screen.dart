@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../recording/ledger.dart';
 import '../recording/report.dart';
 import '../tasks/evaluator.dart';
+import '../ui/theme.dart';
 
 /// Geçti/kaldı, gerekçe, ölçülen değerler; Doğrula tüm hash zincirini yeniden
 /// hesaplar. Uygulamada sonucu düzenleme yolu yoktur (S6).
@@ -38,7 +39,7 @@ class ResultScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Card(
-            color: ok ? Colors.green.shade100 : Colors.red.shade100,
+            color: ok ? AppColors.okContainer : AppColors.badContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(

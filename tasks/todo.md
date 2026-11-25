@@ -247,9 +247,13 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
     Card, Filled/Outlined/Text düğme, Chip, Dialog, SnackBar, ListTile, Divider, ExpansionTile,
     ProgressIndicator). `main.dart` bunu kullanır. Ekranlar henüz elden geçmez; tema her yere kendiliğinden yayılır.
   - Kabul:
-    - [ ] `test/ui/contrast_test.dart`: her metin rengi × her yüzey ≥ 4,5:1; `lineControl` ≥ 3:1;
-      `ink`/vurgu ve `inkDanger`/`bad` ≥ 4,5:1 (UI3)
+    - [x] `test/ui/contrast_test.dart`: her metin rengi × her yüzey ≥ 4,5:1; `lineControl` ≥ 3:1
+      (bg/surface1/surface2 üstünde; surface3'te 2,8 → orada kullanılmaz); `ink`/vurgu ve `inkDanger`/`bad` ≥ 4,5:1 (UI3)
     - [ ] Uygulama telefonda koyu açılıyor, 5 sekme okunur; eski 103 test yeşil
+      _(108 test yeşil; release APK derlendi; telefon bağlı değildi → cihaz kontrolü bekliyor)_
+  - Not: Ekranlar T17–T20'de elden geçene kadar Bağlantı ve Sonuç'taki açık yeşil/kırmızı kartlar
+    koyu kaplara (`okContainer`/`badContainer`) çevrildi; yoksa açık yazı açık zeminde kalıyordu.
+    Alt gezinmenin üst çizgisi tema ile verilemediği için `main.dart`'ta `DecoratedBox`.
   - Doğrulama: `flutter test test/ui/`; `flutter analyze`; telefonda elle
   - Bağımlılık: yok
   - Dosyalar: `lib/ui/theme.dart`, `lib/main.dart`, `test/ui/contrast_test.dart`
