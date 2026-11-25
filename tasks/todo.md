@@ -241,7 +241,7 @@ Kaynak: `SPEC-ui-design.md` (onaylı) + önizleme tuvali. Yalnız sunum değişi
 `motion/`, `tasks/`, `recording/` dosyalarına dokunulmaz; metinlerin anlamı ve ekrandaki bilgiler aynı.
 Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekranları (en riskli: fps) → Sonuç/Geçmiş → Android kabuğu.
 
-- [ ] **T16: Koyu tema temeli** · effort: **medium** · Boyut: S
+- [x] **T16: Koyu tema temeli** · effort: **medium** · Boyut: S
   - Açıklama: `lib/ui/theme.dart`: `AppColors` (SPEC-ui-design token'ları), `AppText` (tabular sayı
     stilleri), `appTheme()` = `ColorScheme.dark` eşlemesi + bileşen temaları (AppBar, NavigationBar,
     Card, Filled/Outlined/Text düğme, Chip, Dialog, SnackBar, ListTile, Divider, ExpansionTile,
@@ -249,7 +249,8 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
   - Kabul:
     - [x] `test/ui/contrast_test.dart`: her metin rengi × her yüzey ≥ 4,5:1; `lineControl` ≥ 3:1
       (bg/surface1/surface2 üstünde; surface3'te 2,8 → orada kullanılmaz); `ink`/vurgu ve `inkDanger`/`bad` ≥ 4,5:1 (UI3)
-    - [ ] Uygulama telefonda koyu açılıyor, 5 sekme okunur; eski 103 test yeşil
+    - [x] Uygulama telefonda koyu açılıyor, 5 sekme okunur; eski 103 test yeşil
+      _(2026-11-25: kullanıcı Redmi Note 10S'ta tüm sekmeleri kontrol etti)_
       _(108 test yeşil; release APK derlendi; telefon bağlı değildi → cihaz kontrolü bekliyor)_
   - Not: Ekranlar T17–T20'de elden geçene kadar Bağlantı ve Sonuç'taki açık yeşil/kırmızı kartlar
     koyu kaplara (`okContainer`/`badContainer`) çevrildi; yoksa açık yazı açık zeminde kalıyordu.
