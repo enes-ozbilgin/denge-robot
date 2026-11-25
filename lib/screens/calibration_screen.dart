@@ -148,7 +148,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                       Text(
                         start != null && robot != null
                             ? '${_m(robot.distanceTo(start))} m · '
-                                  '${robot.turnFrom(start).toStringAsFixed(0)}°'
+                                  '${_deg(robot.turnFrom(start))}°'
                             : '–',
                         style: AppText.tnum.copyWith(
                           fontSize: 22,
@@ -194,7 +194,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
       (null, _) => (_Seen.no, 'görünmüyor'),
       (final Pose p, _) => (
         _scene.isFresh(id, now) ? _Seen.yes : _Seen.remembered,
-        'x ${_m(p.x)} · y ${_m(p.y)} m · yön ${p.yaw.toStringAsFixed(0)}° · '
+        'x ${_m(p.x)} · y ${_m(p.y)} m · yön ${_deg(p.yaw)}° · '
             'h ${_m(p.height)} m${_scene.isFresh(id, now) ? '' : ' (son konum)'}',
       ),
     };
@@ -258,3 +258,6 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
 enum _Seen { yes, no, broken, remembered }
 
 String _m(double v) => v.toStringAsFixed(2);
+
+/// Tam derece; -0.3 → "0" ("-0" değil: -0.0 + 0.0 = 0.0).
+String _deg(double v) => (v.roundToDouble() + 0.0).toStringAsFixed(0);

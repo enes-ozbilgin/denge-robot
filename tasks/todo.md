@@ -280,14 +280,17 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
   - Dosyalar: `lib/ui/widgets.dart`, `lib/screens/connection_screen.dart`, `test/ui/widgets_test.dart`,
     `test/screens/connection_screen_test.dart`
 
-- [ ] **T18: Kamera katmanı + Kalibrasyon ekranı** · effort: **medium** · Boyut: M
+- [x] **T18: Kamera katmanı + Kalibrasyon ekranı** · effort: **medium** · Boyut: M
   - Açıklama: `CameraView`: işaret çerçevesi önce 8 px siyah hale sonra ID rengi (ID0 beyaz, ID1
     camgöbeği, ID2 pembe, ID3 mor), etiket çipi "ID1"; kamera kenarları siyah; açılamazsa ikon + mesaj.
     `HudChip`, `MarkerBadge`. Kalibrasyon: üst çubukta `LinkPill`, kamera üstünde fps ve "3/4" çipleri,
     SAHNE KONTROLÜ kartı (görünüyor / görünmüyor / tespit bozuk / son konum), BAŞLANGIÇTAN kartı.
   - Kabul:
-    - [ ] Basılı ID0–ID3 ile telefonda: her çerçeve kendi renginde, açık ve koyu zeminde seçiliyor
-    - [ ] Kalibrasyonda analiz hızı T2'deki gibi ~30 fps (çerçeve çizimi yavaşlatmıyor); `BackdropFilter` yok
+    - [x] Basılı ID0–ID3 ile telefonda: her çerçeve kendi renginde, açık ve koyu zeminde seçiliyor
+    - [x] Kalibrasyonda analiz hızı T2'deki gibi ~30 fps (çerçeve çizimi yavaşlatmıyor); `BackdropFilter` yok
+      _(2026-11-25, Redmi Note 10S release SIM=1, PC ekranında `sheet_0-3.png`: 4/4, 29–30 fps, renkler ve etiketler doğru)_
+  - Not: HUD yazısı beyaz karede ≥ 4,5:1 (spec'teki 7:1 yalnız koyu karede). SİM modunda başlık "Sahne Kalibrasy…" diye kısalıyor
+    (SİM rozeti yer kaplıyor; gerçek modda sığıyor). Yön "-0°" → "0°" düzeltildi.
   - Doğrulama: telefonda elle (basılı işaretler); `flutter analyze`
   - Bağımlılık: T17
   - Dosyalar: `lib/screens/camera_view.dart`, `lib/screens/calibration_screen.dart`, `lib/ui/widgets.dart`
