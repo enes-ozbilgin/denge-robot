@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../tasks/evaluator.dart';
 import '../vision/pose.dart';
+import 'ledger.dart';
 
 const _slugs = {
   TaskKind.staticBalance: 'statik-denge',
@@ -89,11 +90,21 @@ class TestLog {
 }
 
 /// Bir testin klasörü: `<base>/<tarih-saat>_<görev>/` içinde `log.jsonl`,
-/// `video.mp4` (ya da yedek `frames/*.jpg`). T12 buraya `result.json` ekler.
+/// `video.mp4` (ya da yedek `frames/*.jpg`); bitişte `result.json` + zincir (ledger).
 class TestRecorder {
-  TestRecorder._(this.dir, this._sink, this.log);
+  TestRecorder._(
+    this.dir,
+    this._sink,
+    this.log,
+    this._kind,
+    this._direction,
+    this._wallClock,
+  );
 
   final Directory dir;
+  final TaskKind _kind;
+  final Direction? _direction;
+  final DateTime _wallClock;
   final IOSink _sink;
   final TestLog log;
   final _pending = <Future<void>>[];
@@ -111,7 +122,7 @@ class TestRecorder {
     }
     await dir.create(recursive: true);
     final sink = File('${dir.path}/log.jsonl').openWrite();
-    return TestRecorder._(dir, sink, TestLog(sink))
+    return TestRecorder._(dir, sink, TestLog(sink), kind, direction, wallClock)
       ..log.start(kind, direction, wallClock);
   }
 
@@ -139,11 +150,21 @@ class TestRecorder {
     return write;
   }
 
-  /// Bitiş satırını yazar, bekleyen kareleri ve günlüğü diske indirir.
+  /// Bitiş satırını yazar, bekleyen kareleri ve günlüğü diske indirir,
+  /// sonra testi mühürler (`result.json` + `ledger.jsonl`).
   Future<void> finish(Duration t, Verdict v) async {
     log.finish(t, v);
     await Future.wait(_pending);
     await _sink.flush();
     await _sink.close();
+    await seal(dir, {
+      'gorev': _kind.name,
+      'yon': ?_direction?.name,
+      'baslangic': _wallClock.toIso8601String(),
+      'sure_s': t.inMilliseconds / 1000,
+      'gecti': v.passed,
+      'gerekce': v.reason,
+      'olcum': v.measured,
+    });
   }
 }

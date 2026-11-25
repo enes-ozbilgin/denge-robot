@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../recording/ledger.dart';
 import '../tasks/evaluator.dart';
 
-/// Geçti/kaldı, gerekçe, ölçülen değerler. Doğrula düğmesi T12'de eklenir.
+/// Geçti/kaldı, gerekçe, ölçülen değerler; Doğrula tüm hash zincirini yeniden
+/// hesaplar. Uygulamada sonucu düzenleme yolu yoktur (S6).
 class ResultScreen extends StatelessWidget {
   const ResultScreen({
     super.key,
@@ -82,6 +86,43 @@ class ResultScreen extends StatelessWidget {
                 '${value.toStringAsFixed(2)} ${_units[key]?.$2 ?? ''}',
               ),
             ),
+          if (folder != null) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => _verify(context, Directory(folder!).parent),
+              icon: const Icon(Icons.verified_user),
+              label: const Text('Doğrula (tüm kayıtlar)'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _verify(BuildContext context, Directory tests) async {
+    // ponytail: ana isolate'te akışla hesaplanır; onlarca uzun video olursa Isolate.run.
+    final r = await verifyLedger(tests);
+    if (!context.mounted) return;
+    final ok = r.problems.isEmpty;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: Icon(ok ? Icons.verified : Icons.gpp_bad),
+        title: Text(
+          ok ? 'TEMİZ: ${r.tests} test' : '${r.problems.length} sorun',
+        ),
+        content: SingleChildScrollView(
+          child: Text(
+            ok
+                ? 'Tüm dosyalar ve zincir kayıt anındaki haliyle aynı.'
+                : r.problems.join('\n'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Tamam'),
+          ),
         ],
       ),
     );

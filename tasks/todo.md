@@ -201,12 +201,18 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
     `adb exec-out run-as … cat` ile çekilir). Test sırasında sekme değişirse günlük "yarıda
     bırakıldı" ile kapanır, video kaybolur.
 
-- [ ] **T12: result.json + hash zinciri + Doğrula** · effort: **high** · Boyut: S
+- [x] **T12: result.json + hash zinciri + Doğrula** · effort: **high** · Boyut: S
   - Açıklama: Video/log/result SHA-256'ları `result.json`'a; `result.json` özeti + önceki
     testin özeti `ledger.jsonl`'e. "Doğrula" tüm zinciri yeniden hesaplar. Uygulamada düzenleme yolu yok.
   - Kabul:
-    - [ ] Testte: dosyada tek byte değişince Doğrula "BOZUK: <test>" diyor
-    - [ ] Ortadaki bir test silinince zincir kırığı yakalanıyor
+    - [x] Testte: dosyada tek byte değişince Doğrula "BOZUK: <test>" diyor
+    - [x] Ortadaki bir test silinince zincir kırığı yakalanıyor
+      (klasör silinirse "EKSİK", ledger satırı silinirse "ZİNCİR KIRIK: <sonraki> öncesi")
+  - Not: `TestRecorder.finish` mühürler (yarıda bırakılan test de). `result.json` klasördeki tüm
+    dosyaları (video, log, `frames/*`) özetler; eklenen/silinen dosya ve zincirde olmayan klasör
+    ("KAYITSIZ") da raporlanır. Doğrula düğmesi Sonuç ekranında. Anahtarsız zincir: tüm zinciri
+    yeniden hesaplayan ya da son testi satırıyla silen biri yakalanmaz (dış çapa gerekirse T13
+    raporuna son özet yazılabilir).
   - Doğrulama: `flutter test test/recording/`
   - Bağımlılık: T11
   - Dosyalar: `lib/recording/ledger.dart`, `lib/screens/result_screen.dart`, `test/recording/ledger_test.dart`
