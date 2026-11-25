@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yalnız önbellekteki rapor kopyaları tarayıcıya açılır (ResultScreen._openReport). -->
+<paths>
+    <cache-path name="reports" path="reports/" />
+</paths>

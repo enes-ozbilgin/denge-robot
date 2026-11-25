@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
+import 'report.dart';
+
 // Kurcalama kanıtı (S6): her test klasöründe `result.json` klasördeki tüm
 // dosyaların SHA-256'sını tutar; `tests/ledger.jsonl` her satırda bir testin
 // `result.json` özetini ve bir önceki satırın özetini tutar. Tek byte değişikliği,
@@ -39,12 +41,19 @@ Future<List<String>> _ledgerLines(File f) async => await f.exists()
       ]
     : const [];
 
-/// Testi mühürler: `result.json` (= [result] + dosya özetleri) yazılır ve
-/// özeti üst klasördeki `ledger.jsonl`'e zincirlenir.
+/// Testi mühürler: `report.html` yazılır, sonra `result.json` (= [result] +
+/// rapor dahil dosya özetleri) ve onun özeti üst klasördeki `ledger.jsonl`'e zincirlenir.
 Future<void> seal(Directory dir, Map<String, Object?> result) async {
+  final files = await _hashDir(dir);
+  final report = File('${dir.path}/report.html');
+  await report.writeAsString(
+    renderReport(_base(dir.path), {...result, 'dosyalar': files}),
+    flush: true,
+  );
+  files['report.html'] = await _hashFile(report);
   final resultFile = File('${dir.path}/$_resultName');
   await resultFile.writeAsString(
-    jsonEncode({...result, 'dosyalar': await _hashDir(dir)}),
+    jsonEncode({...result, 'dosyalar': files}),
     flush: true,
   );
   final ledger = File('${dir.parent.path}/$_ledgerName');

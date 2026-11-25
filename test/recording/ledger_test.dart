@@ -56,7 +56,10 @@ void main() {
       expect(result['gerekce'], 'Geçti: 1,00 m');
       expect(result['olcum'], {'mesafe_m': 1.0});
       final files = result['dosyalar'] as Map<String, dynamic>;
-      expect(files.keys, unorderedEquals(['log.jsonl', 'video.mp4']));
+      expect(
+        files.keys,
+        unorderedEquals(['log.jsonl', 'report.html', 'video.mp4']),
+      );
       expect(
         files['video.mp4'],
         sha256

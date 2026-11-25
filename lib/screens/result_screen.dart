@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../recording/ledger.dart';
+import '../recording/report.dart';
 import '../tasks/evaluator.dart';
 
 /// Geçti/kaldı, gerekçe, ölçülen değerler; Doğrula tüm hash zincirini yeniden
@@ -24,18 +27,6 @@ class ResultScreen extends StatelessWidget {
 
   /// Testin kayıt klasörü (video + log.jsonl); kayıt alınamadıysa null.
   final String? folder;
-
-  static const _units = {
-    'sure_s': ('Süre', 's'),
-    'kayma_m': ('Kayma', 'm'),
-    'max_egim_deg': ('En büyük eğim', '°'),
-    'mesafe_m': ('Mesafe', 'm'),
-    'donus_deg': ('Dönüş', '°'),
-    'istasyon_mesafe_m': ('İstasyona en yakın', 'm'),
-    'sarj_gecikme_s': ('Şarj gecikmesi', 's'),
-    'kutu_max_m': ('Kutu–robot en uzak', 'm'),
-    'yol_m': ('Başlangıçtan en uzak', 'm'),
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -81,10 +72,8 @@ class ResultScreen extends StatelessWidget {
           ),
           for (final MapEntry(:key, :value) in verdict.measured.entries)
             ListTile(
-              title: Text(_units[key]?.$1 ?? key),
-              trailing: Text(
-                '${value.toStringAsFixed(2)} ${_units[key]?.$2 ?? ''}',
-              ),
+              title: Text(measureLabels[key]?.$1 ?? key),
+              trailing: Text(formatMeasure(key, value)),
             ),
           if (folder != null) ...[
             const SizedBox(height: 16),
@@ -93,10 +82,35 @@ class ResultScreen extends StatelessWidget {
               icon: const Icon(Icons.verified_user),
               label: const Text('Doğrula (tüm kayıtlar)'),
             ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => _openReport(context),
+              icon: const Icon(Icons.open_in_browser),
+              label: const Text('Raporu tarayıcıda aç'),
+            ),
           ],
         ],
       ),
     );
+  }
+
+  /// report.html'i tarayıcıda açar: uygulama klasörü başka uygulamalara kapalı,
+  /// bu yüzden önbelleğe kopyalanıp FileProvider ile paylaşılır (MainActivity).
+  Future<void> _openReport(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final src = File('$folder/report.html');
+      if (!await src.exists()) {
+        throw 'bu testte report.html yok (T13 öncesi kayıt)';
+      }
+      final out = Directory('${(await getTemporaryDirectory()).path}/reports');
+      await out.create(recursive: true);
+      final name = folder!.split(RegExp(r'[/\\]')).last;
+      final copy = await src.copy('${out.path}/$name.html');
+      await const MethodChannel('cdtp79/open').invokeMethod('html', copy.path);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Rapor açılamadı: $e')));
+    }
   }
 
   Future<void> _verify(BuildContext context, Directory tests) async {
