@@ -27,8 +27,9 @@ güncellenecek.
 | `motion` | Konum geçmişi + eğimden hareket (statik denge / hareket / dönüş / toparlanma) ve yön (ileri/geri/sol/sağ) sınıflandırma | vision, robot-link |
 | `task-eval` | 4 görev, kronometre, Testi Başlat/Bitir + otomatik bitiş, geçti/kaldı kararı | motion |
 | `recording` | Video (yedek: 2 fps JPEG), `log.jsonl`, `result.json`, SHA-256 hash zinciri (`ledger.jsonl`), "Doğrula" butonu, HTML rapor dışa aktarma | task-eval |
+| `ui-design` | Koyu tema: renk/yazı token'ları, ortak bileşenler, ekranların görsel düzeni, uygulama ikonu (`SPEC-ui-design.md`) | app-shell |
 
-**Yapım sırası:** app-shell → robot-link ∥ vision (önce ArUco denemesi) → motion → task-eval → recording → gerçek robotla entegrasyon.
+**Yapım sırası:** app-shell → robot-link ∥ vision (önce ArUco denemesi) → motion → task-eval → recording → ui-design (robotu beklerken) → gerçek robotla entegrasyon.
 
 Her modül için ayrıntılı spec, sırası geldiğinde `SPEC-<module-id>.md` olarak yazılır.
 
@@ -121,6 +122,7 @@ lib/
   tasks/               → task-eval: tasks.dart, evaluator.dart
   recording/           → recording: recorder.dart, ledger.dart, report.dart
   screens/             → 5 ekran
+  ui/                  → ui-design: theme.dart (token'lar), widgets.dart (ortak bileşenler)
 test/                  → saf Dart mantığının birim testleri (aynı klasör yapısı)
 SPEC.md, SPEC-<module>.md
 ```

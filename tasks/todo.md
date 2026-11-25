@@ -235,6 +235,103 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
 
 ---
 
+## Faz 6b — Görsel tasarım: koyu tema (`ui-design`, robotu beklerken)
+
+Kaynak: `SPEC-ui-design.md` (onaylı) + önizleme tuvali. Yalnız sunum değişir: `robot/`, `vision/`,
+`motion/`, `tasks/`, `recording/` dosyalarına dokunulmaz; metinlerin anlamı ve ekrandaki bilgiler aynı.
+Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekranları (en riskli: fps) → Sonuç/Geçmiş → Android kabuğu.
+
+- [ ] **T16: Koyu tema temeli** · effort: **medium** · Boyut: S
+  - Açıklama: `lib/ui/theme.dart`: `AppColors` (SPEC-ui-design token'ları), `AppText` (tabular sayı
+    stilleri), `appTheme()` = `ColorScheme.dark` eşlemesi + bileşen temaları (AppBar, NavigationBar,
+    Card, Filled/Outlined/Text düğme, Chip, Dialog, SnackBar, ListTile, Divider, ExpansionTile,
+    ProgressIndicator). `main.dart` bunu kullanır. Ekranlar henüz elden geçmez; tema her yere kendiliğinden yayılır.
+  - Kabul:
+    - [ ] `test/ui/contrast_test.dart`: her metin rengi × her yüzey ≥ 4,5:1; `lineControl` ≥ 3:1;
+      `ink`/vurgu ve `inkDanger`/`bad` ≥ 4,5:1 (UI3)
+    - [ ] Uygulama telefonda koyu açılıyor, 5 sekme okunur; eski 103 test yeşil
+  - Doğrulama: `flutter test test/ui/`; `flutter analyze`; telefonda elle
+  - Bağımlılık: yok
+  - Dosyalar: `lib/ui/theme.dart`, `lib/main.dart`, `test/ui/contrast_test.dart`
+
+- [ ] **T17: Bağlantı ekranı + bağlantı durumu bileşenleri** · effort: **medium** · Boyut: M
+  - Açıklama: `lib/ui/widgets.dart` başlar: `linkState(conn)` (Aranıyor / Canlı / Koptu — paket hiç
+    yoksa aranıyor), `StatusPill`, `LinkPill` (500 ms'de yenilenir; SİM modunda önünde `warn` "SİM"
+    rozeti), `MetricTile`, `SectionLabel`. Bağlantı ekranı önizlemedeki gibi: durum kartı (canlı /
+    koptu / aranıyor + SİMÜLASYON), 2×2 metrik (Eğim ±15° çubuğu, Şarj çubuğu, Son paket, Alınan/kayıp),
+    Diğer alanlar çipleri, Yakındaki cihazlar, Tanılama. Eşik yazıları `Config`'ten.
+  - Kabul:
+    - [ ] Widget testi: her durumda pill/kart metin gösteriyor, renk tek işaret değil (UI4); SİM rozeti (UI9)
+    - [ ] `connection_screen_test` yeni düzende geçiyor (değer/birim ayrı aranır, anlam aynı);
+      `textScaler: 1.3`'te taşma yok (UI5)
+    - [ ] SIM=1 ile telefonda: canlı → "Kopma taklidi" → kırmızı kart, geri gelince yeşil
+  - Doğrulama: `flutter test`; telefonda SIM=1
+  - Bağımlılık: T16
+  - Dosyalar: `lib/ui/widgets.dart`, `lib/screens/connection_screen.dart`, `test/ui/widgets_test.dart`,
+    `test/screens/connection_screen_test.dart`
+
+- [ ] **T18: Kamera katmanı + Kalibrasyon ekranı** · effort: **medium** · Boyut: M
+  - Açıklama: `CameraView`: işaret çerçevesi önce 8 px siyah hale sonra ID rengi (ID0 beyaz, ID1
+    camgöbeği, ID2 pembe, ID3 mor), etiket çipi "ID1"; kamera kenarları siyah; açılamazsa ikon + mesaj.
+    `HudChip`, `MarkerBadge`. Kalibrasyon: üst çubukta `LinkPill`, kamera üstünde fps ve "3/4" çipleri,
+    SAHNE KONTROLÜ kartı (görünüyor / görünmüyor / tespit bozuk / son konum), BAŞLANGIÇTAN kartı.
+  - Kabul:
+    - [ ] Basılı ID0–ID3 ile telefonda: her çerçeve kendi renginde, açık ve koyu zeminde seçiliyor
+    - [ ] Kalibrasyonda analiz hızı T2'deki gibi ~30 fps (çerçeve çizimi yavaşlatmıyor); `BackdropFilter` yok
+  - Doğrulama: telefonda elle (basılı işaretler); `flutter analyze`
+  - Bağımlılık: T17
+  - Dosyalar: `lib/screens/camera_view.dart`, `lib/screens/calibration_screen.dart`, `lib/ui/widgets.dart`
+
+- [ ] **T19: Test ekranı — görev seçimi ve kayıt** · effort: **high** · Boyut: M
+  - Açıklama: Kamera alt bandında hareket ikonu + 24'lük etiket + "Eğim · Şarj" (ID0/ID1 yoksa onu
+    yazar). Boşta: alt panelde 2×2 görev kartı (`taskIcon`), Yönlendirme'de 4 yön çipi, 52'lik
+    Testi Başlat. Kayıtta: yanıp sönen KAYIT çipi (kare saatinden; ek zamanlayıcı yok), "video · N fps",
+    56'lık kronometre, görev · komut, `bad` dolgulu Testi Bitir. Hazırlanırken/kaydederken çark + metin.
+  - Kabul:
+    - [ ] 60 s kayıtlı testte analiz ortalaması ≥ 18 fps (T11: 19,9) — `log.jsonl` fps alanından (UI7)
+    - [ ] Kronometre ±2 s (T10 ölçümü tekrar) ve hareket etiketi < 1 s'de değişiyor (S3, S4 bozulmadı)
+    - [ ] Widget/akış testleri yeşil; `grep -rn "Colors\.\|Color(0x" lib/screens` boş (UI2)
+  - Doğrulama: telefonda SIM=1 + itilen kutu, 60 s test → `adb` ile log; `flutter test`
+  - Bağımlılık: T18
+  - Dosyalar: `lib/screens/test_screen.dart`, `lib/ui/widgets.dart`
+
+### Checkpoint UI-1: kamera ekranları
+- [ ] Kalibrasyon ve Test telefonda önizlemeye benziyor; kayıtta ≥ 18 fps — **insan onayı**
+
+- [ ] **T20: Sonuç ve Geçmiş ekranları** · effort: **medium** · Boyut: M
+  - Açıklama: `VerdictBanner`; Sonuç: karar kartı, özet kartı (Görev / Başlangıç / Test süresi),
+    ÖLÇÜMLER `MetricTile`'ları, KAYIT kartı (klasör mono, dosya çipleri, "SHA-256 ile mühürlendi"),
+    Doğrula + Raporu tarayıcıda aç; Doğrula penceresi tek fonksiyona taşınır (iki ekran kullanır).
+    Geçmiş: `LinkPill` + "Tüm kayıtları doğrula" düğmesi, özet sayıları (test / geçti / kaldı), gün
+    başlıkları (BUGÜN / DÜN / tarih), karar hapı, SONUÇ YOK satırı, boş liste görünümü.
+  - Kabul:
+    - [ ] Widget testi: Sonuç geçti/kaldı (ikon + metin); Geçmiş gün gruplama ve sayılar doğru;
+      `textScaler: 1.3`'te taşma yok (UI5)
+    - [ ] Telefonda: Geçmiş → test → Sonuç → Doğrula TEMİZ; Geçmiş'ten tümünü doğrula aynı sonucu veriyor
+  - Doğrulama: `flutter test`; telefonda elle
+  - Bağımlılık: T17
+  - Dosyalar: `lib/screens/result_screen.dart`, `lib/screens/history_screen.dart`, `lib/ui/widgets.dart`, `test/widget_test.dart`
+
+- [ ] **T21: Android kabuğu + ekran görüntüleri** · effort: **medium** · Boyut: S
+  - Açıklama: Adaptive ikon (API 26+): vektör ön plan (robot + ilaç artısı), `#0B0E13` arka plan,
+    tek renk katman (Android 13 temalı). Açılış penceresi iki modda koyu, `values-v31`
+    `windowSplashScreenBackground`. Sonra SIM=1 ile 6 ekranın görüntüsü `docs/screenshots/`'a.
+  - Kabul:
+    - [ ] Ana ekranda yeni ikon; temalı ikon açıkken tek renk görünüyor (UI8)
+    - [ ] Soğuk açılışta beyaz flaş yok (UI6)
+    - [ ] `docs/screenshots/` altında 6 ekran (Sonuç Raporu için)
+  - Not: XML dosyaları küçük ama çok (ikon 3, stil 3, açılış 2).
+    _ponytail: API 24–25 eski PNG ikonla kalır._
+  - Doğrulama: telefonda elle; `flutter build apk --release`
+  - Bağımlılık: T16
+  - Dosyalar: `android/app/src/main/res/{mipmap-anydpi-v26,drawable,values,values-night,values-v31}/*`, `docs/screenshots/*`
+
+### Checkpoint UI-2 (Checkpoint 4 ile birlikte)
+- [ ] UI1–UI10 sağlandı: ekran görüntüleri önizlemeyle yan yana — **insan onayı**
+- [ ] Aynı oturumda Checkpoint 4 (S1–S7 simülasyonda uçtan uca, tamper testi) yeni tasarımla yapılır
+
+---
+
 ## Faz 7 — Entegrasyon (robot hazır olunca)
 
 - [ ] **T14: Gerçek robotla entegrasyon** · effort: **high** · Boyut: S
@@ -244,7 +341,7 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
     - [ ] 4 görev gerçek robotla en az birer kez doğru karar veriyor
     - [ ] 10 dakikalık bağlantıda 2 s'den uzun kopma yok
   - Doğrulama: Sahada elle + log
-  - Bağımlılık: T13, robot, Açık Soru 1–2
+  - Bağımlılık: T13, robot, Açık Soru 1–2 (Faz 6b robot beklenirken biter; T14 ekranları yeni tasarımla test eder)
   - Dosyalar: `lib/config.dart`, gerekirse `lib/robot/telemetry.dart`
 
 - [ ] **T15: Final protokolüyle prova + eşik kilidi** · effort: **medium** · Boyut: XS

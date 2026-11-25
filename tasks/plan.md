@@ -6,7 +6,8 @@ Kaynak: `SPEC.md` (onaylandı). Görev listesi: `tasks/todo.md`.
 
 Flutter (Android öncelikli, iOS uyumlu kod) ile robotun telemetrisini BLE'den alan,
 robotu kamerada ArUco işaretleriyle takip eden, seçilen görevi otomatik geçti/kaldı
-değerlendiren ve değiştirilemez kayıt üreten uygulama. 6 modül, 15 task, 7 faz.
+değerlendiren ve değiştirilemez kayıt üreten uygulama. 7 modül, 21 task, 8 faz
+(Faz 6b = koyu tema, `SPEC-ui-design.md`, robot beklenirken yapılır).
 Robot hazır olana kadar her şey simülasyon modu + elle itilen işaretli kutu ile test edilir.
 
 ## Architecture Decisions
@@ -22,14 +23,18 @@ Robot hazır olana kadar her şey simülasyon modu + elle itilen işaretli kutu 
   Ölçüm hatası > %10 çıkarsa kalibrasyon eklenir.
 - **State yönetimi:** Flutter'ın `ValueNotifier`/`ChangeNotifier`'ı. Ek paket yok.
 - **Rapor:** HTML (bağımlılık yok). PDF istenirse sonra.
+- **Görsel tasarım (Faz 6b):** Renk/ölçü tek dosyada (`lib/ui/theme.dart`), ortak bileşenler
+  `lib/ui/widgets.dart`'ta; ekran dosyalarında sabit renk yok. Dikey dilim: her task bir ya da iki
+  ekranı bitmiş halde teslim eder, bileşen ilk kullanıldığı task'ta yazılır. Yeni paket yok;
+  kamera üstünde bulanıklık yok (fps). Mantık dosyalarına dokunulmaz.
 
 ## Effort Rehberi (her task'ın başında ayarla)
 
 | Effort | Ne zaman | Task'lar |
 |---|---|---|
 | **max** | Bilinmeyen/cihaza bağlı risk **ve** doğrudan puan | T2, T5, T6, T11 |
-| **high** | Puanı belirleyen mantık, testle kilitlenebilir | T3, T7, T9, T12, T14 |
-| **medium** | İskelet, ekran, bağlama işi | T1, T4, T8, T10, T13, T15 |
+| **high** | Puanı belirleyen mantık, testle kilitlenebilir; jürinin baktığı ekranın performansı | T3, T7, T9, T12, T14, T19 |
+| **medium** | İskelet, ekran, bağlama işi | T1, T4, T8, T10, T13, T15, T16, T17, T18, T20, T21 |
 
 **Kural (build sırasında):** Her task bittiğinde, raporun sonunda **sıradaki task'ın
 effort seviyesi** açıkça yazılır: `Sıradaki: T<n> — <başlık> → effort: <seviye>`.
@@ -44,10 +49,13 @@ effort seviyesi** açıkça yazılır: `Sıradaki: T<n> — <başlık> → effor
 | 4. Hareket | T7, T8 | Canlı "İleri gidiyor / Sola dönüyor" (Ö4-2) |
 | 5. Görev değerlendirme | T9, T10 | Otomatik geçti/kaldı (Ö4-3) |
 | 6. Kayıt | T11, T12, T13 | Video + log + hash zinciri + Doğrula (Ö4-4) |
+| 6b. Görsel tasarım (robotu beklerken) | T16–T21 | Koyu tema, 6 ekran önizlemedeki gibi, yeni ikon |
 | 7. Entegrasyon (robot hazır olunca) | T14, T15 | Gerçek robotla prova, eşikler kilitli |
 
 Paralel yürüyebilir: Faz 2 (T3–T5) ve Faz 3 (T6) birbirinden bağımsız.
 Sıralı olmalı: T7 → T9 → T10 → T11/T12.
+Faz 6b: T16 → T17 → T18 → T19 (kamera ekranları erken: en riskli kısım fps). T20 T17'den, T21 T16'dan
+sonra her an yapılabilir; liste sırası T16…T21. Checkpoint 4, Faz 6b bitince yeni tasarımla birlikte yapılır.
 
 ## Risks and Mitigations
 
@@ -60,6 +68,9 @@ Sıralı olmalı: T7 → T9 → T10 → T11/T12.
 | Robot geç hazır olur | Orta | SimLink + işaretli kutu ile tüm akış robotsuz tamamlanır; T14 sona bırakıldı |
 | Arayüz sözleşmesi EHM ile kayar | Orta | Uygulama yalnız 5 alana dayanır (`t, seq, pitch, bat_pct, chg`); eksik alan çökertmez |
 | Salon ışığında işaret kaçar | Orta | Mat baskı, 0,5 s son konum tutma, T15'te sahada prova |
+| Yeni kamera katmanları analiz hızını düşürür | Orta (S3, Ö4-4) | Bulanıklık yok, yalnız yarı saydam perde; kamera ekranları erken (T18–T19), kabul: kayıtta ≥ 18 fps |
+| Yeniden düzen eski widget testlerini kırar | Düşük | Değer/birim ayrı aranır, metin anlamı aynı kalır; her ekran task'ı kendi testini günceller |
+| Türkçe büyük harf (`toUpperCase` → EĞIM) | Düşük | Büyük harfli etiketler kaynakta literal; `grep toUpperCase lib` boş |
 
 ## Open Questions (SPEC.md'den taşındı)
 
