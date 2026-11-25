@@ -1,4 +1,4 @@
-# Task List — ÇDTP Grup 79 Mobil Uygulama
+﻿# Task List — ÇDTP Grup 79 Mobil Uygulama
 
 Plan: `tasks/plan.md`. Her task bitince: `flutter analyze` + `flutter test` temiz,
 ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
@@ -258,7 +258,7 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
   - Bağımlılık: yok
   - Dosyalar: `lib/ui/theme.dart`, `lib/main.dart`, `test/ui/contrast_test.dart`
 
-- [ ] **T17: Bağlantı ekranı + bağlantı durumu bileşenleri** · effort: **medium** · Boyut: M
+- [x] **T17: Bağlantı ekranı + bağlantı durumu bileşenleri** · effort: **medium** · Boyut: M
   - Açıklama: `lib/ui/widgets.dart` başlar: `linkState(conn)` (Aranıyor / Canlı / Koptu — paket hiç
     yoksa aranıyor), `StatusPill`, `LinkPill` (500 ms'de yenilenir; SİM modunda önünde `warn` "SİM"
     rozeti), `MetricTile`, `SectionLabel`. Bağlantı ekranı önizlemedeki gibi: durum kartı (canlı /
@@ -268,7 +268,8 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
     - [x] Widget testi: her durumda pill/kart metin gösteriyor, renk tek işaret değil (UI4); SİM rozeti (UI9)
     - [x] `connection_screen_test` yeni düzende geçiyor (değer/birim ayrı aranır, anlam aynı);
       `textScaler: 1.3`'te taşma yok (UI5) _(392×873 dp; aranıyor, koptu, SİM durumları; 114 test yeşil)_
-    - [ ] SIM=1 ile telefonda: canlı → "Kopma taklidi" → kırmızı kart, geri gelince yeşil
+    - [x] SIM=1 ile telefonda: canlı → "Kopma taklidi" → kırmızı kart, geri gelince yeşil
+      _(2026-11-25, Redmi Note 10S release SIM=1: 10 Hz canlı → koptu 0 Hz → geri yeşil; kayıp 188, kesinti 1 kez 18.9 s)_
   - Not: `linkState`/`linkPillText` saf fonksiyon (`LinkHealth` + `now`) → testli. Widget testinde
     `RobotConnection.dispose()` sahte saat bölgesinde asılı kalıyor → `tester.runAsync(robot!.dispose)`.
     Koptu durumu gerçek saatle 2,1 s beklenerek test ediliyor. İki metrik kutusu `IntrinsicHeight` ile
