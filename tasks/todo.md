@@ -350,9 +350,12 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
     tek renk katman (Android 13 temalı). Açılış penceresi iki modda koyu, `values-v31`
     `windowSplashScreenBackground`. Sonra SIM=1 ile 6 ekranın görüntüsü `docs/screenshots/`'a.
   - Kabul:
-    - [ ] Ana ekranda yeni ikon; temalı ikon açıkken tek renk görünüyor (UI8)
-    - [ ] Soğuk açılışta beyaz flaş yok (UI6)
-    - [ ] `docs/screenshots/` altında 6 ekran (Sonuç Raporu için)
+    - [x] Ana ekranda yeni ikon _(MIUI başlatıcısı adaptive maskeyi uyguluyor)_
+    - [ ] Temalı ikon açıkken tek renk görünüyor (UI8) — kullanıcı kontrol edecek (MIUI'de seçenek olmayabilir)
+    - [x] Soğuk açılışta beyaz flaş yok (UI6)
+      _(adb screenrecord ile soğuk açılış: kare parlaklığı ana ekrandan 155 → koyu pencere 29, sıçrama yok)_
+    - [x] `docs/screenshots/` altında 6 ekran (Sonuç Raporu için)
+      _(release SIM=1; durum çubuğu kırpıldı — MIUI demo modunu engelliyor, bildirimler rapora girmesin)_
   - Not: XML dosyaları küçük ama çok (ikon 3, stil 3, açılış 2).
     _ponytail: API 24–25 eski PNG ikonla kalır._
   - Doğrulama: telefonda elle; `flutter build apk --release`
