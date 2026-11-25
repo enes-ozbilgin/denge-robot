@@ -324,16 +324,23 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
 ### Checkpoint UI-1: kamera ekranları
 - [ ] Kalibrasyon ve Test telefonda önizlemeye benziyor; kayıtta ≥ 18 fps — **insan onayı**
 
-- [ ] **T20: Sonuç ve Geçmiş ekranları** · effort: **medium** · Boyut: M
+- [x] **T20: Sonuç ve Geçmiş ekranları** · effort: **medium** · Boyut: M
   - Açıklama: `VerdictBanner`; Sonuç: karar kartı, özet kartı (Görev / Başlangıç / Test süresi),
     ÖLÇÜMLER `MetricTile`'ları, KAYIT kartı (klasör mono, dosya çipleri, "SHA-256 ile mühürlendi"),
     Doğrula + Raporu tarayıcıda aç; Doğrula penceresi tek fonksiyona taşınır (iki ekran kullanır).
     Geçmiş: `LinkPill` + "Tüm kayıtları doğrula" düğmesi, özet sayıları (test / geçti / kaldı), gün
     başlıkları (BUGÜN / DÜN / tarih), karar hapı, SONUÇ YOK satırı, boş liste görünümü.
   - Kabul:
-    - [ ] Widget testi: Sonuç geçti/kaldı (ikon + metin); Geçmiş gün gruplama ve sayılar doğru;
+    - [x] Widget testi: Sonuç geçti/kaldı (ikon + metin); Geçmiş gün gruplama ve sayılar doğru;
       `textScaler: 1.3`'te taşma yok (UI5)
-    - [ ] Telefonda: Geçmiş → test → Sonuç → Doğrula TEMİZ; Geçmiş'ten tümünü doğrula aynı sonucu veriyor
+    - [x] Telefonda: Geçmiş → test → Sonuç → Doğrula TEMİZ; Geçmiş'ten tümünü doğrula aynı sonucu veriyor
+      _(2026-11-25, profile SIM=1: ikisi de "TEMİZ: 6 test"; 125 test yeşil)_
+  - Not: Cihazda bulunan: Doğrula 187 MB'ı ana isolate'te hashliyordu, ekranda bekleme işareti yoktu →
+    düğmeye tekrar basılıp hesap katlandı, telemetri 10 → 5 Hz düştü, sonuç ~2,5 dk sonra geldi.
+    Çözüm: `verifyAndShow` hesabı `Isolate.run`'da yapar, bu sırada kapatılamayan "Doğrulanıyor…"
+    penceresi. İlk denemede "KAYITSIZ: 2026-11-25_01-09-14_sarj" çıktı: T12 öncesi (mühürsüz) bir
+    geliştirme kaydı; kullanıcı onayıyla telefondan silindi. Sonuç ekranı başlangıç saatini
+    gösterir (Test ekranı ve Geçmiş geçirir). `HistoryList` diskten bağımsız (testli).
   - Doğrulama: `flutter test`; telefonda elle
   - Bağımlılık: T17
   - Dosyalar: `lib/screens/result_screen.dart`, `lib/screens/history_screen.dart`, `lib/ui/widgets.dart`, `test/widget_test.dart`

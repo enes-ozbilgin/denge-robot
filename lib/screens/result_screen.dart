@@ -1,4 +1,6 @@
+﻿import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -281,8 +283,43 @@ class ResultScreen extends StatelessWidget {
 
 /// Tüm zinciri yeniden hesaplar ve sonucu pencerede gösterir (Sonuç ve Geçmiş).
 Future<void> verifyAndShow(BuildContext context, Directory tests) async {
-  // ponytail: ana isolate'te akışla hesaplanır; onlarca uzun video olursa Isolate.run.
-  final r = await verifyLedger(tests);
+  // Videolar yüzlerce MB: hesap ayrı isolate'te (arayüz ve telemetri akmaya
+  // devam eder). Bu sırada kapatılamayan pencere: beklendiği belli olsun,
+  // düğmeye tekrar basılıp hesap katlanmasın.
+  final navigator = Navigator.of(context, rootNavigator: true);
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+              SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  'Doğrulanıyor… tüm dosyaların SHA-256 özeti yeniden '
+                  'hesaplanıyor',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  ({int tests, List<String> problems}) r;
+  try {
+    r = await Isolate.run(() => verifyLedger(tests));
+  } catch (e) {
+    r = (tests: 0, problems: ['Doğrulama çalışmadı: $e']);
+  }
+  navigator.pop();
   if (!context.mounted) return;
   final ok = r.problems.isEmpty;
   final (fg, _, _) = toneColors(ok ? Tone.ok : Tone.bad);
