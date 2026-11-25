@@ -79,6 +79,25 @@ void main() {
     );
   });
 
+  test(
+    'işaret renkleri: ayrı, kırmızı/yeşil değil; etiket çipi yazısı ≥ 4.5:1; '
+    'HUD çipi yazısı en kötü (beyaz) kamera karesinde bile ≥ 4.5:1',
+    () {
+      final colors = [for (var id = 0; id < 4; id++) AppColors.marker(id)];
+      expect(colors.toSet(), hasLength(4));
+      expect(colors, isNot(contains(AppColors.ok)));
+      expect(colors, isNot(contains(AppColors.bad)));
+      for (final c in colors) {
+        expect(contrast(AppColors.bg, c), greaterThanOrEqualTo(4.5));
+      }
+      // Bilinmeyen ID de çizilir (nötr renk).
+      expect(AppColors.marker(7), AppColors.text2);
+      const white = Color(0xFFFFFFFF);
+      final hud = Color.alphaBlend(AppColors.scrim, white);
+      expect(contrast(AppColors.text1, hud), greaterThanOrEqualTo(4.5));
+    },
+  );
+
   test('tema koyu: zemin, birincil ve hata renkleri token\'lardan', () {
     final t = appTheme();
     expect(t.brightness, Brightness.dark);

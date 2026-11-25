@@ -171,14 +171,11 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        switch (state) {
-                          LinkState.live => 'CANLI',
-                          LinkState.lost => 'BAĞLANTI KOPTU',
-                          LinkState.searching => 'ARANIYOR',
-                        },
-                        style: AppText.section.copyWith(color: fg),
-                      ),
+                      Text(switch (state) {
+                        LinkState.live => 'CANLI',
+                        LinkState.lost => 'BAĞLANTI KOPTU',
+                        LinkState.searching => 'ARANIYOR',
+                      }, style: AppText.section.copyWith(color: fg)),
                       const SizedBox(height: 3),
                       Text(
                         link.status.value,

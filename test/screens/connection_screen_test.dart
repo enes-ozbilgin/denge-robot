@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:cdtp79_app/robot/robot_link.dart';
 import 'package:cdtp79_app/robot/sim_link.dart';
@@ -29,9 +29,8 @@ Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
     MaterialApp(
       theme: appTheme(),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: const ConnectionScreen(),

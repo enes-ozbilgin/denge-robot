@@ -198,6 +198,53 @@ class MetricTile extends StatelessWidget {
   }
 }
 
+/// Kamera üstü çip: koyu perde, köşe 8. Bulanıklık yok (kare hızı).
+class HudChip extends StatelessWidget {
+  const HudChip(this.child, {super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 26,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: AppColors.scrim,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: DefaultTextStyle.merge(
+      style: AppText.tnum.copyWith(fontSize: 12, color: AppColors.text1),
+      child: child,
+    ),
+  );
+}
+
+/// İşaret renginde çerçeveli kare + numara (kameradaki çerçeveyle aynı renk).
+class MarkerBadge extends StatelessWidget {
+  const MarkerBadge(this.id, {super.key});
+
+  final int id;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.marker(id);
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        border: Border.all(color: c, width: 2),
+        borderRadius: BorderRadius.circular(7),
+      ),
+      child: Text(
+        '$id',
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c),
+      ),
+    );
+  }
+}
+
 /// Bölüm başlığı. Metin kaynakta büyük harf yazılır (`toUpperCase` Türkçe i'yi bozar).
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});

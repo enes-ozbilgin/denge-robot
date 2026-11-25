@@ -31,6 +31,20 @@ abstract final class AppColors {
   static const accentContainer = Color(0xFF0B272D);
   static const ink = Color(0xFF04181C); // vurgu dolgulu düğme yazısı
   static const inkDanger = Color(0xFF1A0606); // Testi Bitir yazısı
+
+  // Kamera: boş kenar, üstündeki çiplerin perdesi (bg %72), işaret halesi (siyah %55).
+  static const cameraBg = Color(0xFF000000);
+  static const scrim = Color(0xB80B0E13);
+  static const markerHalo = Color(0x8C000000);
+
+  /// İşaret renkleri vurgudan bağımsız, sabit; kırmızı/yeşil verilmez.
+  static Color marker(int id) => switch (id) {
+    0 => text1, // zemin
+    1 => accent, // robot
+    2 => const Color(0xFFF472B6), // kutu
+    3 => const Color(0xFFA78BFA), // istasyon
+    _ => text2,
+  };
 }
 
 /// Sayı ve özel boyutlu yazılar. Canlı sayılar eşit genişlikli: titremez.

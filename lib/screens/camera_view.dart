@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/theme.dart';
 import '../vision/aruco_tracker.dart';
 
 /// Kare başına çağrılır: bulunan işaretler, görüntü boyutu (sensör yönünde)
@@ -17,9 +18,16 @@ typedef MarkerCallback = void Function(
 /// Kalibrasyon ve Test ekranları ortak kullanır; yalnız açık sekmede yaşar,
 /// kapanınca kamerayı bırakır.
 class CameraView extends StatefulWidget {
-  const CameraView({super.key, required this.onMarkers});
+  const CameraView({
+    super.key,
+    required this.onMarkers,
+    this.overlay = const [],
+  });
 
   final MarkerCallback onMarkers;
+
+  /// Önizlemenin üstüne konan HUD çipleri (görüntü alanına hizalı).
+  final List<Widget> overlay;
 
   @override
   State<CameraView> createState() => CameraViewState();
@@ -143,30 +151,58 @@ class CameraViewState extends State<CameraView> {
   }
 
   @override
-  Widget build(BuildContext context) => switch ((_error, _cam)) {
-    (final String e, _) => Center(
-      child: Padding(padding: const EdgeInsets.all(24), child: Text(e)),
-    ),
-    (_, final CameraController c) when c.value.isInitialized => AspectRatio(
-      aspectRatio: 1 / c.value.aspectRatio,
-      child: Stack(
-        fit: .expand,
-        children: [
-          CameraPreview(c),
-          CustomPaint(
-            painter: _MarkerPainter(
-              _markers,
-              _image,
-              c.description.sensorOrientation,
-            ),
+  Widget build(BuildContext context) => ColoredBox(
+    color: AppColors.cameraBg,
+    child: Center(
+      child: switch ((_error, _cam)) {
+        (final String e, _) => Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.videocam_off_rounded,
+                size: 40,
+                color: AppColors.text2,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                e,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.text2),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        // Önizleme kırpılmaz: oranı korunur, kenarlar siyah.
+        (_, final CameraController c) when c.value.isInitialized => AspectRatio(
+          aspectRatio: 1 / c.value.aspectRatio,
+          child: Stack(
+            fit: .expand,
+            children: [
+              CameraPreview(c),
+              CustomPaint(
+                painter: _MarkerPainter(
+                  _markers,
+                  _image,
+                  c.description.sensorOrientation,
+                ),
+              ),
+              ...widget.overlay,
+            ],
+          ),
+        ),
+        _ => const Text(
+          'Kamera açılıyor…',
+          style: TextStyle(color: AppColors.text2),
+        ),
+      },
     ),
-    _ => const Center(child: Text('Kamera açılıyor…')),
-  };
+  );
 }
 
+/// Önce siyah hale, üstüne işaret rengi: açık ve koyu zeminde seçilir.
+/// Etiket çipi işaret renginde, yazı koyu.
 class _MarkerPainter extends CustomPainter {
   _MarkerPainter(this.markers, this.image, this.sensorOrientation);
 
@@ -174,14 +210,17 @@ class _MarkerPainter extends CustomPainter {
   final Size image;
   final int sensorOrientation;
 
+  static final _halo = Paint()
+    ..style = .stroke
+    ..strokeWidth = 8
+    ..strokeJoin = .round
+    ..color = AppColors.markerHalo;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (image.isEmpty) return;
-    final stroke = Paint()
-      ..style = .stroke
-      ..strokeWidth = 4
-      ..color = Colors.greenAccent;
     for (final m in markers) {
+      final color = AppColors.marker(m.id);
       final pts = [
         for (final c in m.corners)
           toPortrait(
@@ -190,20 +229,42 @@ class _MarkerPainter extends CustomPainter {
             sensorOrientation,
           ).scale(size.width, size.height),
       ];
-      canvas.drawPath(Path()..addPolygon(pts, true), stroke);
-      TextPainter(
-          text: TextSpan(
-            text: ' ID ${m.id} ',
-            style: const TextStyle(
-              color: Colors.black,
-              backgroundColor: Colors.greenAccent,
-              fontSize: 18,
-            ),
+      final path = Path()..addPolygon(pts, true);
+      canvas
+        ..drawPath(path, _halo)
+        ..drawPath(
+          path,
+          Paint()
+            ..style = .stroke
+            ..strokeWidth = 3.5
+            ..strokeJoin = .round
+            ..color = color,
+        );
+      final label = TextPainter(
+        text: TextSpan(
+          text: 'ID${m.id}',
+          style: const TextStyle(
+            color: AppColors.bg,
+            fontSize: 11,
+            fontWeight: .w700,
           ),
-          textDirection: .ltr,
-        )
-        ..layout()
-        ..paint(canvas, pts.first)
+        ),
+        textDirection: .ltr,
+      )..layout();
+      // Çip, işaretin en üst köşesinin hemen üstünde.
+      final top = pts.reduce((a, b) => a.dy < b.dy ? a : b);
+      final chip = Rect.fromLTWH(
+        top.dx,
+        top.dy - label.height - 12,
+        label.width + 12,
+        label.height + 6,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(chip, const Radius.circular(5)),
+        Paint()..color = color,
+      );
+      label
+        ..paint(canvas, chip.topLeft + const Offset(6, 3))
         ..dispose();
     }
   }
