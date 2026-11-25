@@ -45,6 +45,7 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Test Sonucu'), findsOneWidget);
     expect(find.text('GEÇTİ'), findsOneWidget);
     expect(find.text('Robot Yönlendirme · İleri 1 m'), findsOneWidget);
-    expect(find.text('1.00 m'), findsOneWidget);
+    expect(find.text('1.00'), findsOneWidget);
+    expect(find.text('m'), findsOneWidget);
   });
 }

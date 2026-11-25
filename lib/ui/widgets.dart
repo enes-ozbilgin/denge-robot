@@ -139,14 +139,14 @@ class _LinkPillState extends State<LinkPill> {
 class MetricTile extends StatelessWidget {
   const MetricTile({
     super.key,
-    required this.icon,
+    this.icon,
     required this.label,
     required this.value,
     this.unit = '',
     this.footer,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String label, value, unit;
   final Widget? footer;
 
@@ -164,8 +164,10 @@ class MetricTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: AppColors.text2),
-              const SizedBox(width: 6),
+              if (icon case final i?) ...[
+                Icon(i, size: 16, color: AppColors.text2),
+                const SizedBox(width: 6),
+              ],
               Flexible(
                 child: Text(
                   label,
@@ -262,4 +264,46 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(text, style: AppText.section);
+}
+
+/// Sonuç kararı: kap renginde kart, ikon, 40'lık GEÇTİ/KALDI, gerekçe.
+class VerdictBanner extends StatelessWidget {
+  const VerdictBanner({super.key, required this.passed, required this.reason});
+
+  final bool passed;
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg, line) = toneColors(passed ? Tone.ok : Tone.bad);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: line),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            passed ? Icons.check_circle_rounded : Icons.cancel_rounded,
+            size: 44,
+            color: fg,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            passed ? 'GEÇTİ' : 'KALDI',
+            style: AppText.verdict.copyWith(color: fg),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            reason,
+            textAlign: TextAlign.center,
+            style: AppText.tnum.copyWith(fontSize: 16, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
 }

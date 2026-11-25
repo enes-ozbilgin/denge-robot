@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +40,9 @@ class _TestScreenState extends State<TestScreen> {
 
   TestRun? _run;
   TestRecorder? _rec;
+
+  /// Testin başladığı an (duvar saati), Sonuç ekranı için.
+  DateTime? _startedAt;
   bool _video = false;
   Duration _lastJpeg = Duration.zero;
   bool? _wasStale;
@@ -115,13 +118,14 @@ class _TestScreenState extends State<TestScreen> {
     setState(() => _busy = 'Kayıt hazırlanıyor…');
     final direction = _kind == TaskKind.guidance ? _direction : null;
     TestRecorder? rec;
+    final started = DateTime.now();
     try {
       final docs = await getApplicationDocumentsDirectory();
       rec = await TestRecorder.create(
         Directory('${docs.path}/tests'),
         _kind,
         direction: direction,
-        wallClock: DateTime.now(),
+        wallClock: started,
       );
     } catch (e) {
       _snack('Kayıt klasörü açılamadı, test kayıtsız sürüyor: $e');
@@ -136,6 +140,7 @@ class _TestScreenState extends State<TestScreen> {
     );
     setState(() {
       _rec = rec;
+      _startedAt = started;
       _video = video;
       _lastJpeg = -Config.jpegInterval;
       _wasStale = null;
@@ -173,6 +178,7 @@ class _TestScreenState extends State<TestScreen> {
           direction: run.direction,
           verdict: verdict,
           duration: duration,
+          start: _startedAt,
           folder: rec?.dir.path,
         ),
       ),
