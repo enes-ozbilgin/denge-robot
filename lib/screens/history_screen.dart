@@ -1,9 +1,10 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../recording/report.dart';
+import '../ui/theme.dart';
 import 'result_screen.dart';
 
 typedef _Tests = List<({String name, Directory dir, TestResult? result})>;
@@ -73,7 +74,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return ListTile(
       leading: Icon(
         ok ? Icons.check_circle : Icons.cancel,
-        color: ok ? Colors.green : Colors.red,
+        color: ok ? AppColors.ok : AppColors.bad,
       ),
       title: Text(
         '${r.kind.label}${r.direction == null ? '' : ' · ${r.direction!.label}'}',

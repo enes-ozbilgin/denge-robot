@@ -151,54 +151,61 @@ class CameraViewState extends State<CameraView> {
   }
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.cameraBg,
-    child: Center(
-      child: switch ((_error, _cam)) {
-        (final String e, _) => Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.videocam_off_rounded,
-                size: 40,
-                color: AppColors.text2,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                e,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.text2),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    final cam = _cam;
+    final ready = _error == null && cam != null && cam.value.isInitialized;
+    final view = ColoredBox(
+      color: AppColors.cameraBg,
+      child: Center(child: _content()),
+    );
+    if (ready || widget.overlay.isEmpty) return view;
+    // Kamera açılamasa da HUD (bağlantı, telemetri) görünsün: alanın üstüne.
+    return Stack(fit: .expand, children: [view, ...widget.overlay]);
+  }
+
+  Widget _content() => switch ((_error, _cam)) {
+    (final String e, _) => Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.videocam_off_rounded,
+            size: 40,
+            color: AppColors.text2,
           ),
-        ),
-        // Önizleme kırpılmaz: oranı korunur, kenarlar siyah.
-        (_, final CameraController c) when c.value.isInitialized => AspectRatio(
-          aspectRatio: 1 / c.value.aspectRatio,
-          child: Stack(
-            fit: .expand,
-            children: [
-              CameraPreview(c),
-              CustomPaint(
-                painter: _MarkerPainter(
-                  _markers,
-                  _image,
-                  c.description.sensorOrientation,
-                ),
-              ),
-              ...widget.overlay,
-            ],
+          const SizedBox(height: 12),
+          Text(
+            e,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.text2),
           ),
-        ),
-        _ => const Text(
-          'Kamera açılıyor…',
-          style: TextStyle(color: AppColors.text2),
-        ),
-      },
+        ],
+      ),
     ),
-  );
+    // Önizleme kırpılmaz: oranı korunur, kenarlar siyah.
+    (_, final CameraController c) when c.value.isInitialized => AspectRatio(
+      aspectRatio: 1 / c.value.aspectRatio,
+      child: Stack(
+        fit: .expand,
+        children: [
+          CameraPreview(c),
+          CustomPaint(
+            painter: _MarkerPainter(
+              _markers,
+              _image,
+              c.description.sensorOrientation,
+            ),
+          ),
+          ...widget.overlay,
+        ],
+      ),
+    ),
+    _ => const Text(
+      'Kamera açılıyor…',
+      style: TextStyle(color: AppColors.text2),
+    ),
+  };
 }
 
 /// Önce siyah hale, üstüne işaret rengi: açık ve koyu zeminde seçilir.

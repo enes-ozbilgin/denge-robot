@@ -5,7 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../robot/link_health.dart';
 import '../robot/robot_link.dart';
 import '../robot/sim_link.dart';
+import '../tasks/evaluator.dart' show TaskKind;
 import 'theme.dart';
+
+/// Görev → ikon (Test, Sonuç, Geçmiş aynı ikonu gösterir).
+IconData taskIcon(TaskKind k) => switch (k) {
+  TaskKind.staticBalance => Icons.balance_rounded,
+  TaskKind.guidance => Icons.navigation_rounded,
+  TaskKind.charging => Icons.bolt_rounded,
+  TaskKind.integrated => Icons.layers_rounded,
+};
 
 /// Durum tonu. Renk tek başına anlam taşımaz: her kullanımda metin/ikon da var.
 enum Tone { ok, bad, warn, neutral }
