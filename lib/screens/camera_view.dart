@@ -1,8 +1,8 @@
-import 'dart:typed_data';
-
-import 'package:camera/camera.dart';
+﻿import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../config.dart';
 import '../ui/theme.dart';
 import '../vision/aruco_tracker.dart';
 
@@ -64,6 +64,9 @@ class CameraViewState extends State<CameraView> {
       );
       await cam.initialize();
       if (_disposed) return;
+      // Uygulama dikey kilitli: video da hep dikey kaydedilsin (kilitsiz,
+      // kaydın başladığı andaki sensör yönünü alır; telefon eğikse yatay).
+      await cam.lockCaptureOrientation(DeviceOrientation.portraitUp);
       _tracker = ArucoTracker();
       await cam.startImageStream(_onFrame);
       if (mounted) setState(() {});
@@ -189,7 +192,7 @@ class CameraViewState extends State<CameraView> {
       child: Stack(
         fit: .expand,
         children: [
-          CameraPreview(c),
+          _Preview(c),
           CustomPaint(
             painter: _MarkerPainter(
               _markers,
@@ -206,6 +209,43 @@ class CameraViewState extends State<CameraView> {
       style: TextStyle(color: AppColors.text2),
     ),
   };
+}
+
+/// Önizleme, dikey kilitli ekrana göre sabit yönde.
+///
+/// `CameraPreview` kullanılmaz: o, kayıtta başlangıçtaki (ya da kilitli) yöne
+/// göre döndürür; camerax'ın `buildPreview`'u ise dış katmanın *anlık* sensör
+/// yönüyle döndürdüğünü varsayıp onu geri alır. Telefon eğikken ikisi ayrışır,
+/// önizleme 90° döner, işaret çerçeveleri kayar. Burada dış dönüş anlık yönle
+/// yapılır: iki dönüş birbirini götürür, sonuç hep dikey.
+///
+/// Kayıtta doku zaten dik gelebilir ([Config.recordingPreviewPreRotated]):
+/// o zaman eklentinin sensör dönüşü de geri alınır. Video dosyası ve kare
+/// analizi bundan etkilenmez; yalnız ekrandaki görüntü.
+class _Preview extends StatelessWidget {
+  const _Preview(this.controller);
+
+  final CameraController controller;
+
+  static const _turns = {
+    DeviceOrientation.portraitUp: 0,
+    DeviceOrientation.landscapeRight: 1,
+    DeviceOrientation.portraitDown: 2,
+    DeviceOrientation.landscapeLeft: 3,
+  };
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<CameraValue>(
+    valueListenable: controller,
+    builder: (context, value, _) => RotatedBox(
+      quarterTurns:
+          _turns[value.deviceOrientation]! -
+          (value.isRecordingVideo && Config.recordingPreviewPreRotated
+              ? value.description.sensorOrientation ~/ 90
+              : 0),
+      child: controller.buildPreview(),
+    ),
+  );
 }
 
 /// Önce siyah hale, üstüne işaret rengi: açık ve koyu zeminde seçilir.

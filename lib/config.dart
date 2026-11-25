@@ -70,5 +70,10 @@ abstract final class Config {
   // false: video yerine yalnız JPEG karesi (video kaydı analizi < 8 fps'e düşürürse).
   static const recordVideo = true;
   static const jpegInterval = Duration(milliseconds: 500); // JPEG yedeği: 2 fps
+  // Kayıtta önizleme + analiz + video üç akışı birden açamayan telefonda CameraX
+  // akış paylaşımına geçer: önizleme dokusu zaten dik gelir, eklenti yine de
+  // sensör açısı kadar döndürür (Redmi Note 10S'ta doğrulandı, 2026-11-25).
+  // Başka telefonda kayıtta önizleme 90° dönük görünürse false yapılır.
+  static const recordingPreviewPreRotated = true;
   static const boxMaxDistanceFromRobotM = 0.15; // uzaklaşırsa "kutu düştü"
 }

@@ -296,15 +296,27 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
   - Bağımlılık: T17
   - Dosyalar: `lib/screens/camera_view.dart`, `lib/screens/calibration_screen.dart`, `lib/ui/widgets.dart`
 
-- [ ] **T19: Test ekranı — görev seçimi ve kayıt** · effort: **high** · Boyut: M
+- [x] **T19: Test ekranı — görev seçimi ve kayıt** · effort: **high** · Boyut: M
   - Açıklama: Kamera alt bandında hareket ikonu + 24'lük etiket + "Eğim · Şarj" (ID0/ID1 yoksa onu
     yazar). Boşta: alt panelde 2×2 görev kartı (`taskIcon`), Yönlendirme'de 4 yön çipi, 52'lik
     Testi Başlat. Kayıtta: yanıp sönen KAYIT çipi (kare saatinden; ek zamanlayıcı yok), "video · N fps",
     56'lık kronometre, görev · komut, `bad` dolgulu Testi Bitir. Hazırlanırken/kaydederken çark + metin.
   - Kabul:
-    - [ ] 60 s kayıtlı testte analiz ortalaması ≥ 18 fps (T11: 19,9) — `log.jsonl` fps alanından (UI7)
-    - [ ] Kronometre ±2 s (T10 ölçümü tekrar) ve hareket etiketi < 1 s'de değişiyor (S3, S4 bozulmadı)
-    - [ ] Widget/akış testleri yeşil; `grep -rn "Colors\.\|Color(0x" lib/screens` boş (UI2)
+    - [x] 60 s kayıtlı testte analiz ortalaması ≥ 18 fps (T11: 19,9) — `log.jsonl` fps alanından (UI7)
+      _(2026-11-25, profile derleme, SIM=1: 605 örnek, ort. 20,3 fps, en az 19, en çok 22)_
+    - [x] Kronometre ±2 s (T10 ölçümü tekrar) ve hareket etiketi < 1 s'de değişiyor (S3, S4 bozulmadı)
+      _(kronometre 60,45 s, videonun kendi süresi 60,68 s → 0,23 s. Etiket: sınıflandırıcı ve akış değişmedi,
+      T8 ölçümü geçerli; basılı işaret elle itilerek yeniden ölçülmedi)_
+    - [x] Widget/akış testleri yeşil; `grep -rn "Colors\.\|Color(0x" lib/screens` boş (UI2)
+      _(119 test; grep `\bColors\.` ile boş — Geçmiş'teki son sabit renk de AppColors'a)_
+  - Not: Kronometre 59,96 s'de "00:60.0" gösteriyordu (toStringAsFixed yuvarlar) → `formatClock` keser, testli.
+    Cihazda bulunan, T11'den beri olan hata: kayıtta önizleme 90° dönüyor, işaret çerçeveleri kayıyordu
+    (video ve analiz doğruydu). Neden: üç akış (önizleme + analiz + video) birden açılınca CameraX akış
+    paylaşımına geçiyor, doku zaten dik geliyor, camerax eklentisi yine sensör açısı kadar döndürüyor.
+    Ayrıca `CameraPreview` kayıt yönüyle, eklenti anlık yönle döndürüyor. Çözüm: `CameraView._Preview`
+    (anlık yönle dış dönüş, kayıtta sensör dönüşü geri alınır; `Config.recordingPreviewPreRotated`, başka
+    telefonda gerekirse false) + `lockCaptureOrientation(portraitUp)` (video hep dikey). Redmi'de doğrulandı.
+    Ölçüm için profile derleme (AOT, run-as açık): debug derlemede Test ekranı 11 fps gösteriyor (JIT).
   - Doğrulama: telefonda SIM=1 + itilen kutu, 60 s test → `adb` ile log; `flutter test`
   - Bağımlılık: T18
   - Dosyalar: `lib/screens/test_screen.dart`, `lib/ui/widgets.dart`
