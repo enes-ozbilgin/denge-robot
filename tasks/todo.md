@@ -265,10 +265,15 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
     koptu / aranıyor + SİMÜLASYON), 2×2 metrik (Eğim ±15° çubuğu, Şarj çubuğu, Son paket, Alınan/kayıp),
     Diğer alanlar çipleri, Yakındaki cihazlar, Tanılama. Eşik yazıları `Config`'ten.
   - Kabul:
-    - [ ] Widget testi: her durumda pill/kart metin gösteriyor, renk tek işaret değil (UI4); SİM rozeti (UI9)
-    - [ ] `connection_screen_test` yeni düzende geçiyor (değer/birim ayrı aranır, anlam aynı);
-      `textScaler: 1.3`'te taşma yok (UI5)
+    - [x] Widget testi: her durumda pill/kart metin gösteriyor, renk tek işaret değil (UI4); SİM rozeti (UI9)
+    - [x] `connection_screen_test` yeni düzende geçiyor (değer/birim ayrı aranır, anlam aynı);
+      `textScaler: 1.3`'te taşma yok (UI5) _(392×873 dp; aranıyor, koptu, SİM durumları; 114 test yeşil)_
     - [ ] SIM=1 ile telefonda: canlı → "Kopma taklidi" → kırmızı kart, geri gelince yeşil
+  - Not: `linkState`/`linkPillText` saf fonksiyon (`LinkHealth` + `now`) → testli. Widget testinde
+    `RobotConnection.dispose()` sahte saat bölgesinde asılı kalıyor → `tester.runAsync(robot!.dispose)`.
+    Koptu durumu gerçek saatle 2,1 s beklenerek test ediliyor. İki metrik kutusu `IntrinsicHeight` ile
+    eşit boy (içinde `LayoutBuilder` olamaz → eğim çubuğunda `Align`). Spec'teki UI2 grep'i
+    `AppColors.`'u da yakalar → `\bColors\.` ile aranmalı. Yakındaki cihazlar mantığı aynı (bağlanınca `nearby` boşalır).
   - Doğrulama: `flutter test`; telefonda SIM=1
   - Bağımlılık: T16
   - Dosyalar: `lib/ui/widgets.dart`, `lib/screens/connection_screen.dart`, `test/ui/widgets_test.dart`,

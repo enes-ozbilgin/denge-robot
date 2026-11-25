@@ -1,7 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:cdtp79_app/robot/robot_link.dart';
+import 'package:cdtp79_app/robot/sim_link.dart';
 import 'package:cdtp79_app/screens/connection_screen.dart';
+import 'package:cdtp79_app/ui/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,13 +19,33 @@ class _FakeLink implements RobotLink {
   Future<void> stop() async {}
 }
 
+/// Redmi Note 10S boyutu (≈ 392×873 dp) ve isteğe bağlı büyük yazı.
+Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
+  tester.view
+    ..physicalSize = const Size(1080, 2400)
+    ..devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: appTheme(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: const ConnectionScreen(),
+    ),
+  );
+}
+
 void main() {
   testWidgets('canlı değerler, ek alanlar, bağlantı durumu ve bozuk satırın '
       'nedeni ekranda görünür', (tester) async {
     final link = _FakeLink();
     robot = RobotConnection(link);
     addTearDown(() => robot = null);
-    await tester.pumpWidget(const MaterialApp(home: ConnectionScreen()));
+    await _pump(tester);
 
     link.out
       ..add(
@@ -35,17 +57,62 @@ void main() {
     // Ekran 200 ms'de bir yenilenir.
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.text('Canlı'), findsOneWidget);
+    expect(find.text('CANLI'), findsOneWidget);
     expect(find.text('Bağlandı: CDTP79-ROBOT · MTU 247'), findsOneWidget);
-    expect(find.text('-1.8°'), findsOneWidget);
+    expect(find.text('-1.8'), findsOneWidget);
+    expect(find.text('°'), findsOneWidget);
     expect(find.text('%78'), findsOneWidget);
-    expect(find.text('Evet'), findsOneWidget);
-    expect(find.text('mode: DOCK · yaw: 92.4'), findsOneWidget);
+    expect(find.text('Şarj oluyor'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget); // alınan
+    expect(find.text('/ 0'), findsOneWidget); // kayıp
+    expect(find.text('kopma eşiği 2 s'), findsOneWidget);
+    expect(find.text('mode: DOCK'), findsOneWidget);
+    expect(find.text('yaw: 92.4'), findsOneWidget);
     expect(find.textContaining('"seq" yok'), findsOneWidget);
+    expect(find.text('SİMÜLASYON'), findsNothing);
 
     await tester.ensureVisible(find.text('Tanılama'));
     await tester.tap(find.text('Tanılama'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('{"t":2,"pitch":0}'), findsOneWidget);
+  });
+
+  testWidgets('aranıyor → koptu; 1,3× yazıda taşma yok (UI5)', (tester) async {
+    final link = _FakeLink();
+    robot = RobotConnection(link);
+    addTearDown(() => robot = null);
+    await _pump(tester, textScale: 1.3);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('ARANIYOR'), findsOneWidget);
+
+    link.out.add('{"t":1,"seq":1,"pitch":20,"bat_pct":5,"chg":0,"x":1}');
+    // Bağlantı saati gerçek saat: 2 s gerçekten beklenir.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2100)),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('BAĞLANTI KOPTU'), findsOneWidget);
+    expect(find.text('Şarj olmuyor'), findsOneWidget);
+  });
+
+  testWidgets('SİM modu: rozetler ve kopma taklidi düğmesi (UI9)', (
+    tester,
+  ) async {
+    final sim = SimLink();
+    robot = RobotConnection(sim);
+    await _pump(tester, textScale: 1.3);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.text('SİM'), findsOneWidget); // üst çubuk
+    expect(find.text('SİMÜLASYON'), findsOneWidget); // durum kartı
+    expect(find.text('CANLI'), findsOneWidget);
+    await tester.tap(find.text('Kopma taklidi'));
+    await tester.pump();
+    expect(sim.dropout, isTrue);
+    expect(find.text('Bağlantıyı geri getir'), findsOneWidget);
+
+    // cancel() Future'ı sahte saat bölgesinde tamamlanmıyor: gerçek bölgede.
+    await tester.runAsync(robot!.dispose);
+    robot = null;
   });
 }
