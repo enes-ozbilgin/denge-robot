@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Önden iki tekerlekli denge robotu, gövdede ilaç artısı.
+     108×108 tuval; maskeyle kırpılmayan güvenli alan ortadaki 66×66 (21–87). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Aks (gövde ile tekerlekler arası) -->
+    <path
+        android:fillColor="#E7EBF0"
+        android:pathData="M30,66 H78 V70 H30 Z" />
+    <!-- Tekerlekler -->
+    <path
+        android:fillColor="#E7EBF0"
+        android:pathData="M25,54 H29 A3,3 0 0 1 32,57 V79 A3,3 0 0 1 29,82 H25 A3,3 0 0 1 22,79 V57 A3,3 0 0 1 25,54 Z" />
+    <path
+        android:fillColor="#E7EBF0"
+        android:pathData="M79,54 H83 A3,3 0 0 1 86,57 V79 A3,3 0 0 1 83,82 H79 A3,3 0 0 1 76,79 V57 A3,3 0 0 1 79,54 Z" />
+    <!-- Gövde (vurgu rengi) -->
+    <path
+        android:fillColor="#2BD4E6"
+        android:pathData="M42,28 H66 A8,8 0 0 1 74,36 V64 A8,8 0 0 1 66,72 H42 A8,8 0 0 1 34,64 V36 A8,8 0 0 1 42,28 Z" />
+    <!-- İlaç artısı -->
+    <path
+        android:fillColor="#E7EBF0"
+        android:pathData="M51,39 H57 V47 H65 V53 H57 V61 H51 V53 H43 V47 H51 Z" />
+</vector>

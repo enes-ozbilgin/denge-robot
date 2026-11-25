@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive ikon (API 26+). API 24–25 mipmap-*/ic_launcher.png ile kalır. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/app_bg" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <!-- Android 13 temalı ikon: yalnız alfa kullanılır. -->
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
