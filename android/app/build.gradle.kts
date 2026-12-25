@@ -27,6 +27,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // B planı: WiFi'li uygulamanın yanına ayrı uygulama olarak kurulur.
+        // flutter build apk --release --dart-define=BLE=1 -P planb=1
+        val planB = project.hasProperty("planb")
+        if (planB) applicationIdSuffix = ".ble"
+        manifestPlaceholders["appLabel"] = if (planB) "ÇDTP89 BLE" else "ÇDTP89 İzleme"
     }
 
     buildTypes {

@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../config.dart';
 import 'robot_link.dart';
+import 'wifi_link.dart' show RobotFrames;
 
 /// Robotla gerçek BLE bağlantısı (ESP32 GATT bildirimi, GRno §3.1.3).
 ///
@@ -242,11 +243,15 @@ class BleLink implements RobotLink {
       if (!_running) return;
       final ch = await _telemetryChar(d);
       _assembler.reset();
+      // B planı (denge_robot_ble): BLE'den de WebSocket'teki JSON gelir; sözleşmeye
+      // uyan satır aynen geçer.
+      final frames = RobotFrames();
       final silence = Stopwatch()..start();
       final sub = ch.onValueReceived.listen((v) {
         silence.reset();
-        for (final line in _assembler.add(v)) {
-          _out.add(line);
+        for (final raw in _assembler.add(v)) {
+          final line = frames.convert(raw);
+          if (line != null) _out.add(line);
         }
       });
       d.cancelWhenDisconnected(sub);
@@ -370,7 +375,7 @@ int? pickTelemetryChar(
 
 const _permissionText =
     'Bluetooth izni verilmedi. "Tekrar dene"ye basıp izin verin. Pencere çıkmazsa: '
-    'Ayarlar → Uygulamalar → ÇDTP89 İzleme → İzinler → Yakındaki cihazlar '
+    'Ayarlar → Uygulamalar → ÇDTP89 BLE → İzinler → Yakındaki cihazlar '
     '(Android 11 ve altı: Konum).';
 
 bool isPermissionError(Object e) => '$e'.contains('Permission ');
