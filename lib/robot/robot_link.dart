@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'link_health.dart';
 import 'telemetry.dart';
 
-/// Robotla konuşan taraf: gerçek BLE veya simülasyon. Yalnız metin satırı
+/// Robotla konuşan taraf: WiFi, BLE veya simülasyon. Yalnız metin satırı
 /// taşır; ayrıştırma ve sağlık takibi iki taraf için de [RobotConnection]'da.
 abstract interface class RobotLink {
   /// Robottan gelen tam satırlar (sözleşme: tek satır JSON).
@@ -81,6 +81,9 @@ class RobotConnection {
 
 /// `--dart-define=SIM=1` (bool.fromEnvironment yalnız "true" kabul ederdi).
 const simMode = String.fromEnvironment('SIM') == '1';
+
+/// `--dart-define=BLE=1`: robot GRno §3.1.3'teki gibi BLE yayınlarsa.
+const bleMode = String.fromEnvironment('BLE') == '1';
 
 /// Uygulamanın tek robot bağlantısı; `main()` kurar, widget testlerinde null kalır.
 /// ponytail: global; ekranlara enjeksiyon gerekirse InheritedWidget.

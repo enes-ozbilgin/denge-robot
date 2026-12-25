@@ -75,7 +75,18 @@ PDF dışa aktarma yok, HTML rapor yeterli (gerekirse sonra eklenir).
 
 ## Robot ↔ Telefon Arayüz Sözleşmesi
 
-Varsayılan: GRno raporu §3.1.3 (ekipçe onaylı; robotun ESP32'si BLE ile yayınlar).
+**Gerçek robot (2026-12-23, `Rapor/denge_robot`): BLE yok, WiFi + WebSocket.** Uygulama varsayılan
+olarak bunu okur (`lib/robot/wifi_link.dart`), robot kodu değişmez:
+
+- Telefon robotun `DengeRobotu` ağına bağlanır; adres `ws://192.168.4.1:81/`, olmazsa `denge.local`,
+  ya da Bağlantı ekranından elle. Uygulama robota hiçbir şey göndermez.
+- Robotun 25 Hz satırı ≤ 10 Hz'e seyreltilir: `e` → `pitch` (dik duruştan sapma), `s` → `mode`; `seq`'i
+  uygulama sayar (TCP'de kayıp paket olmaz; kopma süreyle ölçülür).
+- `bat_pct` ve `chg` bu kodda YOK → ekranda "Robot göndermiyor", Şarj ve Bütünleşik görevler kaldı.
+  `Rapor/denge_robot_v2` bu alanları ekler (bölücü lehimlenip `config.h`'de pinler açılınca).
+- BLE seçilmedi: kod `WiFi.setSleep(false)` kullanıyor, bu BLE ile birlikte ESP32'yi çökertir.
+
+Aşağıdaki BLE sözleşmesi yalnız `--dart-define=BLE=1` derlemesinde geçerlidir (GRno raporu §3.1.3).
 Robot hazır olunca T14'te doğrulanır; sapma olursa uygulama "Tanılama"da nedenini gösterir.
 
 - BLE GATT sunucusu robotun ESP32'sinde. Cihaz adı `CDTP89-ROBOT`; adında `CDTP89` geçen
@@ -92,7 +103,7 @@ Robot hazır olunca T14'te doğrulanır; sapma olursa uygulama "Tanılama"da ned
 {"t":123456,"seq":812,"pitch":-1.8,"yaw":92.4,"bat_v":11.62,"bat_pct":78,"chg":1,"docked":1,"mode":"DOCK","cmd":"STOP","steps_l":10432,"steps_r":10398}
 ```
 
-- Uygulama **zorunlu** olarak yalnız `t, seq, pitch, bat_pct, chg` alanlarına dayanır; diğerleri varsa gösterilir.
+- Uygulama **zorunlu** olarak yalnız `t, seq, pitch` alanlarına dayanır (`bat_pct`, `chg` yoksa "bilinmiyor"); diğerleri varsa gösterilir.
   (Motor tipi — step / DC — henüz kesin değil; `steps_*` olmayabilir.)
 - Telefon → robot: GRno'da kanal yok; uygulama yalnız dinler. (Komut karakteristiği
   `6e400002-…` ileride gerekirse diye ayrılmış.) **Hareket komutu telefondan gönderilmez** (şartname §5.1).

@@ -1,6 +1,10 @@
 package tr.edu.yildiz.cdtp79.cdtp79_app
 
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.core.content.FileProvider
@@ -10,10 +14,37 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
+    private val connectivity by lazy { getSystemService(ConnectivityManager::class.java) }
+
+    // Robotun WiFi ağında internet yok: Android bağlantıları mobil veriye yönlendirir
+    // ve robota ulaşılamaz. WiFi varken uygulamanın trafiği WiFi'ye bağlanır.
+    private val wifiCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            connectivity.bindProcessToNetwork(network)
+        }
+
+        override fun onLost(network: Network) {
+            connectivity.bindProcessToNetwork(null)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Telefon tripodda izlerken ekran kararmasın (kamera + test kronometresi).
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        connectivity.requestNetwork(
+            NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build(),
+            wifiCallback,
+        )
+    }
+
+    override fun onDestroy() {
+        connectivity.unregisterNetworkCallback(wifiCallback)
+        connectivity.bindProcessToNetwork(null)
+        super.onDestroy()
     }
 
     // report.html'i tarayıcıda açar (yeni paket eklememek için tek kanal).

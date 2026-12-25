@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'robot/ble_link.dart';
 import 'robot/robot_link.dart';
 import 'robot/sim_link.dart';
+import 'robot/wifi_link.dart';
 import 'screens/calibration_screen.dart';
 import 'screens/connection_screen.dart';
 import 'screens/history_screen.dart';
@@ -16,7 +17,13 @@ Future<void> main() async {
   // ponytail: yatay tripod gerekirse (daha geniş görüş) burası ve toPortrait değişir.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Uygulama açılır açılmaz robotu aramaya başlar; sekme değişse de bağlantı sürer.
-  robot = RobotConnection(simMode ? SimLink() : BleLink());
+  robot = RobotConnection(
+    simMode
+        ? SimLink()
+        : bleMode
+        ? BleLink()
+        : WifiLink(),
+  );
   runApp(const App());
 }
 
@@ -63,7 +70,7 @@ class _HomeState extends State<_Home> {
           onDestinationSelected: (i) => setState(() => _tab = i),
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.bluetooth),
+              icon: Icon(Icons.sensors_rounded),
               label: 'Bağlantı',
             ),
             NavigationDestination(

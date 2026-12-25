@@ -3,7 +3,16 @@
 /// Hepsi burada, kodun içinde sayı yok. Sahada ayarlanır, final
 /// değerlendirmesi başladıktan sonra DEĞİŞTİRİLMEZ (şartname §4.1).
 abstract final class Config {
-  // --- Robot ↔ telefon (BLE, Nordic UART tarzı; GRno §3.1.3) ---
+  // --- Robot ↔ telefon (WiFi, WebSocket; ekibin denge_robot kodu) ---
+  static const robotSsid = 'DengeRobotu';
+  // Robotun kendi ağındaki adresi; robot ev ağına bağlıysa mDNS adı.
+  static const robotHosts = ['192.168.4.1', 'denge.local'];
+  static const robotPort = 81;
+  static const wifiConnectTimeout = Duration(seconds: 3);
+  // Robot 25 Hz yollar; uygulamaya ≤ 10 Hz yeter (GRno hedefi 5 Hz).
+  static const telemetryMinInterval = Duration(milliseconds: 100);
+
+  // --- Robot ↔ telefon (BLE, Nordic UART tarzı; GRno §3.1.3) — yalnız BLE=1 ile derlenince ---
   static const robotName = 'CDTP89-ROBOT';
   // Adında bu geçen cihaza kendiliğinden bağlanılır.
   static const robotNameKey = 'CDTP89';
@@ -11,7 +20,7 @@ abstract final class Config {
   static const commandUuid = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // write
   static const telemetryUuid = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // notify
   static const staleAfter = Duration(seconds: 2); // şartname: kopma ≤ 2 s
-  // Bağlı ama bu kadar veri yoksa BLE bağlantısı yenilenir (5 Hz'de 25 paket).
+  // Bağlı ama bu kadar veri yoksa bağlantı yenilenir (5 Hz'de 25 paket).
   static const reconnectAfterSilence = Duration(seconds: 5);
   static const minTelemetryHz = 1.0; // şartname: 1 Hz
 

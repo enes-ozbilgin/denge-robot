@@ -51,10 +51,16 @@ void main() {
         '[1,2,3]',
         '{"t":1,"pitch":0,"bat_pct":50,"chg":0}', // seq yok
         '{"t":1,"seq":2,"pitch":"x","bat_pct":50,"chg":0}', // pitch metin
-        '{"t":1,"seq":2,"pitch":0,"chg":0}', // bat_pct yok
+        '{"t":1,"seq":2,"pitch":0,"bat_pct":"x","chg":0}', // bat_pct metin
       ]) {
         expect(Telemetry.tryParse(bad), isNull, reason: bad);
       }
+    });
+
+    test('pil ve şarj alanı yoksa bilinmiyor (null) kalır', () {
+      final t = Telemetry.tryParse('{"t":1,"seq":2,"pitch":0}')!;
+      expect(t.batPct, isNull);
+      expect(t.charging, isNull);
     });
 
     test('parse hatası nedenini söyler (tanılama ekranı için)', () {

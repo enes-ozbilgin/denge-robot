@@ -44,7 +44,9 @@ class Sample {
 
   /// Robottan gelen son eğim (°); telemetri yoksa null.
   final double? pitch;
-  final bool charging;
+
+  /// Robot şarj bilgisi göndermiyorsa null.
+  final bool? charging;
 
   /// Son telemetri paketinin yaşı; bağlantı hiç yoksa null.
   final Duration? telemetryAge;
@@ -223,11 +225,13 @@ Verdict _charging(List<Sample> s, Map<String, double> before) {
   }
   final dockedAt = docked;
   final charged = s
-      .where((x) => x.charging && x.t >= dockedAt - Config.dockMaxGap)
+      .where((x) => x.charging == true && x.t >= dockedAt - Config.dockMaxGap)
       .firstOrNull;
   if (charged == null) {
     return _fail(
-      'şarj başlamadı',
+      s.last.charging == null
+          ? 'robot şarj bilgisi göndermiyor'
+          : 'şarj başlamadı',
       done: s.last.t - dockedAt > Config.dockMaxGap,
       measured: m,
     );

@@ -168,6 +168,25 @@ void main() {
       expect(dock(dockAt: 6, chargeAt: null).reason, contains('şarj'));
     });
 
+    test('robot şarj bilgisi göndermiyorsa nedeni söylenir → kaldı', () {
+      final v = evaluate(
+        TaskKind.charging,
+        _run(
+          8,
+          (t, s) => Sample(
+            t,
+            robot: const Pose(0, 0.92, 0),
+            station: station,
+            pitch: 0,
+            charging: null,
+            telemetryAge: Duration.zero,
+          ),
+        ),
+      );
+      expect(v.passed, isFalse);
+      expect(v.reason, contains('şarj bilgisi göndermiyor'));
+    });
+
     test('istasyona 15 cm\'den fazla yaklaşamadı → kaldı', () {
       final v = evaluate(
         TaskKind.charging,

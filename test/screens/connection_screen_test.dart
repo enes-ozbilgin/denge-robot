@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io' show HttpOverrides;
 
 import 'package:cdtp79_app/robot/robot_link.dart';
 import 'package:cdtp79_app/robot/sim_link.dart';
+import 'package:cdtp79_app/robot/wifi_link.dart';
 import 'package:cdtp79_app/screens/connection_screen.dart';
 import 'package:cdtp79_app/ui/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +94,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('BAĞLANTI KOPTU'), findsOneWidget);
     expect(find.text('Şarj olmuyor'), findsOneWidget);
+  });
+
+  testWidgets('robot pil/şarj göndermiyorsa ekran bunu söyler', (tester) async {
+    final link = _FakeLink();
+    robot = RobotConnection(link);
+    addTearDown(() => robot = null);
+    await _pump(tester, textScale: 1.3);
+    link.out.add('{"t":1,"seq":1,"pitch":0.5}');
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Robot göndermiyor'), findsOneWidget);
+    expect(find.textContaining('null'), findsNothing);
+    expect(find.text('Şarj olmuyor'), findsNothing);
+  });
+
+  testWidgets('robot adresi elle yazılır, sadeleştirilip gösterilir', (
+    tester,
+  ) async {
+    // Test çatısının sahte HTTP istemcisi WebSocket açamıyor; gerçek soket.
+    final overrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = overrides);
+    robot = RobotConnection(WifiLink(hosts: const [], port: 1));
+    await _pump(tester, textScale: 1.3);
+    await tester.tap(find.text('Robot adresi: otomatik'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.enterText(find.byType(TextFormField), 'http://127.0.0.1:81/');
+    await tester.tap(find.text('Kaydet'));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(find.text('Robot adresi: 127.0.0.1'), findsOneWidget);
+    await tester.runAsync(robot!.link.stop);
+    await tester.pump(const Duration(seconds: 10)); // bekleyen zamanlayıcılar
+    robot = null;
   });
 
   testWidgets('SİM modu: rozetler ve kopma taklidi düğmesi (UI9)', (

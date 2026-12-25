@@ -6,6 +6,7 @@ import '../config.dart';
 import '../robot/ble_link.dart';
 import '../robot/robot_link.dart';
 import '../robot/sim_link.dart';
+import '../robot/wifi_link.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 
@@ -98,8 +99,10 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
           MetricTile(
             icon: Icons.battery_std_rounded,
             label: 'Şarj',
-            value: p == null ? '–' : '%${p.batPct}',
-            footer: _ChargeBar(p?.batPct, p?.charging),
+            value: p?.batPct == null ? '–' : '%${p!.batPct}',
+            footer: p != null && p.batPct == null && p.charging == null
+                ? const Text('Robot göndermiyor')
+                : _ChargeBar(p?.batPct, p?.charging),
           ),
         ),
         gap,
@@ -133,13 +136,14 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
   }
 
   /// Büyük durum kartı: canlı / koptu / aranıyor, durum satırı, Hz; SİM'de rozet
-  /// ve kopma taklidi, BLE'de tekrar dene ve elle seçimi unut.
+  /// ve kopma taklidi, gerçek bağlantıda tekrar dene ve cihaz/adres seçimi.
   Widget _statusCard(RobotConnection conn) {
     final h = conn.health, now = conn.now, link = conn.link;
     final state = linkState(h, now);
     final (fg, bg, line) = toneColors(linkTone(state));
     final sim = link is SimLink ? link : null;
     final ble = link is BleLink ? link : null;
+    final wifi = link is WifiLink ? link : null;
     return Card(
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
@@ -161,9 +165,9 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(switch (state) {
-                    LinkState.live => Icons.bluetooth_connected_rounded,
-                    LinkState.lost => Icons.bluetooth_disabled_rounded,
-                    LinkState.searching => Icons.bluetooth_searching_rounded,
+                    LinkState.live => Icons.sensors_rounded,
+                    LinkState.lost => Icons.sensors_off_rounded,
+                    LinkState.searching => Icons.search_rounded,
                   }, color: fg),
                 ),
                 const SizedBox(width: 14),
@@ -217,7 +221,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                 ],
               ),
             ],
-            if (ble != null && state != LinkState.live) ...[
+            if (sim == null && state != LinkState.live) ...[
               const SizedBox(height: 14),
               FilledButton.tonalIcon(
                 onPressed: conn.restart,
@@ -225,6 +229,12 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                 label: const Text('Tekrar dene'),
               ),
             ],
+            if (wifi != null)
+              TextButton.icon(
+                onPressed: () => _editHost(conn, wifi),
+                icon: const Icon(Icons.edit_rounded),
+                label: Text('Robot adresi: ${wifi.host ?? 'otomatik'}'),
+              ),
             if (ble?.pickedId case final id?)
               TextButton.icon(
                 onPressed: () async {
@@ -238,6 +248,40 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         ),
       ),
     );
+  }
+
+  /// Robot kendi ağı yerine ev ağına bağlıysa IP'si buradan yazılır.
+  Future<void> _editHost(RobotConnection conn, WifiLink wifi) async {
+    var text = wifi.host ?? '';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Robot adresi'),
+        content: TextFormField(
+          initialValue: text,
+          autofocus: true,
+          keyboardType: TextInputType.url,
+          decoration: const InputDecoration(
+            hintText: '192.168.4.1',
+            helperText: 'Boş bırakılırsa otomatik bulunur',
+          ),
+          onChanged: (v) => text = v,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await wifi.setHost(normalizeHost(text));
+    await conn.restart();
   }
 
   Widget _extrasCard(List<String> extras) => Card(

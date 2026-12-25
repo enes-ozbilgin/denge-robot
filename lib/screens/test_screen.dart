@@ -76,7 +76,7 @@ class _TestScreenState extends State<TestScreen> {
         box: box,
         station: station,
         pitch: h?.last?.pitch,
-        charging: h?.last?.charging ?? false,
+        charging: h?.last?.charging,
         telemetryAge: conn == null || at == null ? null : conn.now - at,
       );
       final rec = _rec;
@@ -327,8 +327,9 @@ class _TestScreenState extends State<TestScreen> {
                       ? 'Robot bağlantısı yok'
                       : stale || p == null
                       ? 'Telemetri yok (> ${Config.staleAfter.inSeconds} s)'
-                      : 'Eğim ${p.pitch.toStringAsFixed(1)}° · Şarj %${p.batPct}'
-                            '${p.charging ? ' (şarj oluyor)' : ''}',
+                      : 'Eğim ${p.pitch.toStringAsFixed(1)}°'
+                            '${p.batPct == null ? '' : ' · Şarj %${p.batPct}'}'
+                            '${p.charging == true ? ' (şarj oluyor)' : ''}',
                   style: AppText.tnum.copyWith(
                     fontSize: 12,
                     color: conn != null && stale

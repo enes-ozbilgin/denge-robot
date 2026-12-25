@@ -23,7 +23,7 @@ class TestRun {
     Pose? box,
     Pose? station,
     double? pitch,
-    bool charging = false,
+    bool? charging = false,
     Duration? telemetryAge,
   }) => samples.add(
     Sample(

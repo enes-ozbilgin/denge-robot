@@ -2,15 +2,16 @@ import 'dart:convert';
 
 /// Robotun gönderdiği tek telemetri satırı (SPEC "Arayüz sözleşmesi").
 ///
-/// Uygulama yalnız `t, seq, pitch, bat_pct, chg` alanlarına dayanır; diğerleri
+/// Zorunlu alanlar `t, seq, pitch`. `bat_pct` ve `chg` yoksa null kalır (robotta
+/// pil ölçümü henüz bağlı değil); diğerleri
 /// (yaw, mode, steps_* …) varsa [raw] içinden gösterilir.
 class Telemetry {
   const Telemetry({
     required this.t,
     required this.seq,
     required this.pitch,
-    required this.batPct,
-    required this.charging,
+    this.batPct,
+    this.charging,
     this.raw = const {},
   });
 
@@ -20,8 +21,10 @@ class Telemetry {
 
   /// Öne/arkaya eğim (derece).
   final double pitch;
-  final int batPct;
-  final bool charging;
+
+  /// Robot göndermiyorsa null: bilinmeyen değer uydurulmaz.
+  final int? batPct;
+  final bool? charging;
   final Map<String, dynamic> raw;
 
   /// Bozuk JSON, eksik zorunlu alan veya yanlış tip → `null` (paket atlanır).
@@ -56,8 +59,8 @@ class Telemetry {
       t: field('t').toInt(),
       seq: field('seq').toInt(),
       pitch: field('pitch').toDouble(),
-      batPct: field('bat_pct').round(),
-      charging: chg == 1 || chg == true,
+      batPct: j['bat_pct'] == null ? null : field('bat_pct').round(),
+      charging: chg == null ? null : chg == 1 || chg == true,
       raw: j,
     );
   }
