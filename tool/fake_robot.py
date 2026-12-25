@@ -1,4 +1,4 @@
-"""Sahte robot: Windows bilgisayarı CDTP79 robotu gibi BLE'den telemetri yayınlatır.
+"""Sahte robot: Windows bilgisayarı CDTP89 robotu gibi BLE'den telemetri yayınlatır.
 
 Robot hazır olmadan uygulamanın gerçek BLE yolunu (tarama, bağlanma, MTU,
 satır birleştirme, yeniden bağlanma) denemek için. Sözleşme: GRno §3.1.3, SPEC.md.
@@ -11,7 +11,7 @@ satır birleştirme, yeniden bağlanma) denemek için. Sözleşme: GRno §3.1.3,
     python tool/fake_robot.py --cycle        # 20 s'de bir: tam satır → 20 bayt
                                              # → satır sonu yok → sessiz (takılma)
 
-Windows yayında bilgisayarın adını kullanır (CDTP79 değil): uygulamada
+Windows yayında bilgisayarın adını kullanır (CDTP89 değil): uygulamada
 "Yakındaki cihazlar" listesinde "UART: robot olabilir" satırına dokunun.
 Windows her yeni yayında adresini değiştirir; bu yüzden betiği kapatıp açmak
 gerçek robotun (sabit MAC) kapanıp açılmasından farklıdır: uygulamada yeniden

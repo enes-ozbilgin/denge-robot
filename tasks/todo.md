@@ -1,4 +1,4 @@
-﻿# Task List — ÇDTP Grup 79 Mobil Uygulama
+﻿# Task List — ÇDTP Grup 89 Mobil Uygulama
 
 Plan: `tasks/plan.md`. Her task bitince: `flutter analyze` + `flutter test` temiz,
 ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
@@ -69,7 +69,7 @@ ve rapor sonunda **sıradaki task'ın effort'u** yazılır.
   - Dosyalar: `lib/robot/robot_link.dart`, `lib/robot/sim_link.dart`, `lib/screens/connection_screen.dart`
 
 - [x] **T5: Gerçek BLE bağlantısı** · effort: **max** · Boyut: M
-  - Açıklama: `BleLink` (`flutter_blue_plus`): Android 12+ izinleri, `CDTP79-ROBOT` tarama,
+  - Açıklama: `BleLink` (`flutter_blue_plus`): Android 12+ izinleri, `CDTP89-ROBOT` tarama,
     bağlanma, telemetri notify aboneliği, satır birleştirme, otomatik yeniden bağlanma.
     Kopma olayları loglanır. (`PING`/`DOCK` yazma çıkarıldı: GRno'da telefon → robot kanalı yok.)
   - Sözleşme sapmalarına dayanıklılık (kullanıcı isteği, 2026-11-24): ad tutmazsa elle seçim,

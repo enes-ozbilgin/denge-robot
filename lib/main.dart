@@ -26,7 +26,7 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ÇDTP79 İzleme',
+      title: 'ÇDTP89 İzleme',
       theme: appTheme(),
       home: const _Home(),
     );

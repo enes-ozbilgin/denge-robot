@@ -276,7 +276,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     ),
   );
 
-  /// Robot adı "CDTP79" içermiyorsa kendiliğinden bağlanılmaz; buradan seçilir.
+  /// Robot adı "CDTP89" içermiyorsa kendiliğinden bağlanılmaz; buradan seçilir.
   List<Widget> _nearby(BleLink ble) {
     final list = ble.nearby.value;
     if (list.isEmpty) return const [];

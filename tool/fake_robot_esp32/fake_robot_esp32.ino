@@ -1,4 +1,4 @@
-// Sahte robot (ESP32 + Arduino): CDTP79 telemetrisini BLE'den 5 Hz yayınlar.
+// Sahte robot (ESP32 + Arduino): CDTP89 telemetrisini BLE'den 5 Hz yayınlar.
 // Robot hazır olmadan uygulamayı denemek için (GRno: "eldiven için alınan ESP32
 // ile sahte telemetri"). Aynı zamanda gerçek robot yazılımı için sözleşme örneği.
 // Sözleşme: GRno §3.1.3 ve cdtp79_app/SPEC.md.
@@ -29,7 +29,7 @@ class ServerEvents : public BLEServerCallbacks {
 
 void setup() {
   Serial.begin(115200);
-  BLEDevice::init("CDTP79-ROBOT");
+  BLEDevice::init("CDTP89-ROBOT");
   BLEDevice::setMTU(517);  // (1)
   server = BLEDevice::createServer();
   server->setCallbacks(new ServerEvents());
@@ -41,7 +41,7 @@ void setup() {
   adv->addServiceUUID(SERVICE_UUID);
   adv->setScanResponse(true);  // ad + 128 bit UUID tek reklama (31 bayt) sığmaz
   BLEDevice::startAdvertising();
-  Serial.println("Yayinda: CDTP79-ROBOT");
+  Serial.println("Yayinda: CDTP89-ROBOT");
 }
 
 void loop() {

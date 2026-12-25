@@ -52,12 +52,12 @@ void main() {
         '"mode":"DOCK","yaw":92.4}',
       )
       ..add('{"t":2,"pitch":0}');
-    link.status.value = 'Bağlandı: CDTP79-ROBOT · MTU 247';
+    link.status.value = 'Bağlandı: CDTP89-ROBOT · MTU 247';
     // Ekran 200 ms'de bir yenilenir.
     await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('CANLI'), findsOneWidget);
-    expect(find.text('Bağlandı: CDTP79-ROBOT · MTU 247'), findsOneWidget);
+    expect(find.text('Bağlandı: CDTP89-ROBOT · MTU 247'), findsOneWidget);
     expect(find.text('-1.8'), findsOneWidget);
     expect(find.text('°'), findsOneWidget);
     expect(find.text('%78'), findsOneWidget);

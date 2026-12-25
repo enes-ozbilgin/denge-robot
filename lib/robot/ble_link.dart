@@ -14,7 +14,7 @@ import 'robot_link.dart';
 /// Robotla gerçek BLE bağlantısı (ESP32 GATT bildirimi, GRno §3.1.3).
 ///
 /// Robot sözleşmeden biraz saparsa da çalışsın diye:
-/// - Adında "CDTP79" geçen cihaza kendiliğinden bağlanır. Geçmiyorsa yakındaki
+/// - Adında "CDTP89" geçen cihaza kendiliğinden bağlanır. Geçmiyorsa yakındaki
 ///   cihazlar [nearby]'de listelenir, elle seçilir ([pick]); seçim sonraki
 ///   açılışlarda da hatırlanır ([forget] unutturur). Yalnız UART UUID'sine
 ///   bakıp kendiliğinden bağlanmaz: salondaki başka ekiplerin ESP32'leri de
@@ -82,7 +82,7 @@ class BleLink implements RobotLink {
     status.value = 'Durduruldu.';
   }
 
-  /// Listeden elle seçilen cihaza bağlanır (adında "CDTP79" geçmeyen robot için).
+  /// Listeden elle seçilen cihaza bağlanır (adında "CDTP89" geçmeyen robot için).
   /// Seçim sonraki açılışlarda da hatırlanır.
   void pick(BluetoothDevice d) {
     final done = _scanDone;
@@ -370,7 +370,7 @@ int? pickTelemetryChar(
 
 const _permissionText =
     'Bluetooth izni verilmedi. "Tekrar dene"ye basıp izin verin. Pencere çıkmazsa: '
-    'Ayarlar → Uygulamalar → ÇDTP79 İzleme → İzinler → Yakındaki cihazlar '
+    'Ayarlar → Uygulamalar → ÇDTP89 İzleme → İzinler → Yakındaki cihazlar '
     '(Android 11 ve altı: Konum).';
 
 bool isPermissionError(Object e) => '$e'.contains('Permission ');

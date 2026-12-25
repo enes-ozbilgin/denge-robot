@@ -62,9 +62,9 @@ void main() {
     });
   });
 
-  test('isOurRobot: CDTP79 reklam adında veya sistemdeki adda', () {
-    expect(isOurRobot('CDTP79-ROBOT', ''), isTrue);
-    expect(isOurRobot('', 'cdtp79-robot'), isTrue);
+  test('isOurRobot: CDTP89 reklam adında veya sistemdeki adda', () {
+    expect(isOurRobot('CDTP89-ROBOT', ''), isTrue);
+    expect(isOurRobot('', 'cdtp89-robot'), isTrue);
     expect(isOurRobot('ESP32', 'UART Service'), isFalse);
     expect(isOurRobot('CDTP7-ROBOT', ''), isFalse);
   });

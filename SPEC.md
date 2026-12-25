@@ -1,4 +1,4 @@
-# Spec: ÇDTP Grup 79 — Mobil İzleme ve Değerlendirme Uygulaması (Modül D)
+# Spec: ÇDTP Grup 89 — Mobil İzleme ve Değerlendirme Uygulaması (Modül D)
 
 > Durum: TASLAK — onay bekliyor. Kaynaklar: Teknik Şartname v14 (§5.2, §8 Ö4/Ö5),
 > Grup 79 Proje Planı (Modül D, Haberleşme protokolü), Yönetim Planı (H4, G5).
@@ -37,7 +37,7 @@ Her modül için ayrıntılı spec, sırası geldiğinde `SPEC-<module-id>.md` o
 
 | # | Kriter | Kaynak |
 |---|---|---|
-| S1 | Uygulama `CDTP79-ROBOT` cihazına BLE ile bağlanır; şarj (%, şarj oluyor mu) ve eğim (°) **≥ 1 Hz** güncellenir | Ö4-1 |
+| S1 | Uygulama `CDTP89-ROBOT` cihazına BLE ile bağlanır; şarj (%, şarj oluyor mu) ve eğim (°) **≥ 1 Hz** güncellenir | Ö4-1 |
 | S2 | Son paketten bu yana > 2 s geçerse arayüz kırmızı uyarı gösterir, olay log'a yazılır, otomatik yeniden bağlanmayı dener | Ö4-1, §5.2 |
 | S3 | Robot işareti (ID1) görünürken hareket durumu ve yön **canlı** gösterilir (gecikme < 1 s) | Ö4-2 |
 | S4 | "Testi Başlat" anı başlangıç zaman damgasıdır; ekranda kronometre görünür; süre ±2 s | §5.2 |
@@ -78,7 +78,7 @@ PDF dışa aktarma yok, HTML rapor yeterli (gerekirse sonra eklenir).
 Varsayılan: GRno raporu §3.1.3 (ekipçe onaylı; robotun ESP32'si BLE ile yayınlar).
 Robot hazır olunca T14'te doğrulanır; sapma olursa uygulama "Tanılama"da nedenini gösterir.
 
-- BLE GATT sunucusu robotun ESP32'sinde. Cihaz adı `CDTP79-ROBOT`; adında `CDTP79` geçen
+- BLE GATT sunucusu robotun ESP32'sinde. Cihaz adı `CDTP89-ROBOT`; adında `CDTP89` geçen
   cihaza kendiliğinden bağlanılır, geçmeyen "Yakındaki cihazlar"dan elle seçilir
   (yalnız UART UUID'sine göre otomatik bağlanılmaz: salonda başka ekiplerin ESP32'leri de olabilir).
 - Servis `6e400001-b5a3-f393-e0a9-e50e24dcca9e`; telemetri (notify) `6e400003-…`.

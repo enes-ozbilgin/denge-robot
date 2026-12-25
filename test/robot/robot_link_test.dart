@@ -46,7 +46,7 @@ void main() {
     link.out
       ..add('{"t":1,"seq":1,"pitch":0.5,"bat_pct":50,"chg":0}')
       ..add('{"t":2,"pitch":0.5}');
-    link.status.value = 'Bağlandı: CDTP79-ROBOT';
+    link.status.value = 'Bağlandı: CDTP89-ROBOT';
     await Future<void>.delayed(Duration.zero);
 
     expect(conn.health.received, 1);
@@ -55,7 +55,7 @@ void main() {
     expect(conn.lastLine, '{"t":2,"pitch":0.5}');
     expect(conn.events.map((e) => e.$2), [
       'Robot aranıyor…',
-      'Bağlandı: CDTP79-ROBOT',
+      'Bağlandı: CDTP89-ROBOT',
     ]);
     await conn.dispose();
   });

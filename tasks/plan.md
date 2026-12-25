@@ -1,4 +1,4 @@
-# Implementation Plan: ÇDTP Grup 79 Mobil İzleme Uygulaması
+# Implementation Plan: ÇDTP Grup 89 Mobil İzleme Uygulaması
 
 Kaynak: `SPEC.md` (onaylandı). Görev listesi: `tasks/todo.md`.
 

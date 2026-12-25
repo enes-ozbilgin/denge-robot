@@ -67,7 +67,7 @@ String renderReport(String testName, Map<String, Object?> result) {
   return '''<!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ÇDTP79 Test Raporu — ${e(testName)}</title>
+<title>ÇDTP89 Test Raporu — ${e(testName)}</title>
 <style>
 body{font-family:sans-serif;max-width:42em;margin:1em auto;padding:0 1em;line-height:1.4}
 table{border-collapse:collapse;width:100%;margin:.5em 0 1em}
@@ -76,7 +76,7 @@ th{background:#f4f4f4;width:40%}
 .karar{padding:.6em 1em;border-radius:6px;color:#fff;background:${ok ? '#2e7d32' : '#c62828'}}
 code{word-break:break-all;font-size:.8em}
 </style></head><body>
-<h1>ÇDTP Grup 79 — Test Raporu</h1>
+<h1>ÇDTP Grup 89 — Test Raporu</h1>
 <div class="karar"><h2>${ok ? 'GEÇTİ' : 'KALDI'}</h2><p>${e(r.verdict.reason)}</p></div>
 <table>
 ${row('Test', testName)}
