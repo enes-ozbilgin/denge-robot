@@ -28,6 +28,7 @@ güncellenecek.
 | `task-eval` | 4 görev, kronometre, Testi Başlat/Bitir + otomatik bitiş, geçti/kaldı kararı | motion |
 | `recording` | Video (yedek: 2 fps JPEG), `log.jsonl`, `result.json`, SHA-256 hash zinciri (`ledger.jsonl`), "Doğrula" butonu, HTML rapor dışa aktarma | task-eval |
 | `ui-design` | Koyu tema: renk/yazı token'ları, ortak bileşenler, ekranların görsel düzeni, uygulama ikonu (`SPEC-ui-design.md`) | app-shell |
+| `robot-telemetry` | Robotun ESP32'sinden BLE telemetri yayını: ekibin koduna eklenen ayrı dosya `telemetri_ble.h`, sözleşmenin robot tarafı (`SPEC-robot-telemetry.md`, taslak) | — (`robot-link` tüketir) |
 
 **Yapım sırası:** app-shell → robot-link ∥ vision (önce ArUco denemesi) → motion → task-eval → recording → ui-design (robotu beklerken) → gerçek robotla entegrasyon.
 

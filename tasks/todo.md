@@ -370,6 +370,33 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
 
 ## Faz 7 — Entegrasyon (robot hazır olunca)
 
+- [ ] **T22: Robot telemetrisi** · effort: **max** · Boyut: S
+  - **Karar (2026-12-23):** Asıl kod (`Rapor/denge_robot`) WiFi/WebSocket ile yayınlıyor → BLE eklenmedi,
+    uygulamaya `WifiLink` yazıldı. Robot kodu değişmeden eğim gelir. Aşağıdaki BLE notları geçersiz.
+  - [x] `WifiLink` + testler (`test/robot/wifi_link_test.dart`); pil/şarj gelmezse "bilinmiyor"
+  - [x] `Rapor/denge_robot_v2`: pil (GPIO35) + şarj kontağı (GPIO39) ölçümü, varsayılan kapalı; derlendi
+  - [ ] Telefonda + gerçek robotta: bağlantı, eğim ≥ 1 Hz, 10 dk kopmasız
+  - [ ] Ekip: iki bölücü (33k/10k) lehimlenecek; sonra v2 `config.h` pinleri açılıp yüklenecek
+  - [ ] Ekip: asıl kodda eldiven (ESP-NOW) alıcısı yok → Ö2 ve Ö5 için gerekli
+  - Not: Windows'ta `flutter test` için gereken VS Build Tools kaldırılmış; OpenCV testleri (16) çalışmıyor.
+  - Açıklama: Ekibin haberleşme kodlarında (`Desktop/Rapor/sketch_dec17a/`, 2026-12-17) yalnız ESP-NOW
+    var (eldiven → robot); robot → telefon BLE yok. Telemetri gelmezse `evaluate()` her görevi "bağlantı
+    koptu" diye kaldı sayar → Ö4'ün tamamı ve Ö5 kayıtları buna bağlı. Robot koduna eklenecek tek dosya
+    `telemetri_ble.h`: setup'ta `telemetriBaslat()`, loop'ta `telemetriGonder(egim, pilYuzde, sarj)`
+    (millis ile 5 Hz; `delay` yok, denge döngüsünü bekletmez). Taban: `tool/fake_robot_esp32/` (hiç derlenmedi).
+  - Dikkat:
+    - `robot_haberlesme.ino`'daki `pitch` eldivenin (elin) eğimi; telemetriye robotun kendi eğimi gider.
+      Robot eğimi, pil ve şarj bilgisi asıl robot kodunda (denge/motor); bu dosyada motorlar bile boş.
+    - Robot koduna eldivendeki `WiFi.setSleep(false)` taşınmamalı: Wi-Fi ve BLE birlikteyken ESP32 modem
+      uykusu ister, yoksa çöker ("Should enable WiFi modem sleep" hatası).
+  - Kabul:
+    - [ ] Robot kodunun kullandığı ESP32 çekirdek sürümüyle derleniyor
+    - [ ] Robotta: uygulama `CDTP89-ROBOT`'a kendiliğinden bağlanıyor, eğim/pil/şarj ≥ 1 Hz; eldiven
+      komutları aynı anda çalışmaya devam ediyor
+  - Doğrulama: arduino-cli ile derleme (bu PC'de ESP32 araç zinciri yok → kurulur ya da EHM derler); robotta elle
+  - Bağımlılık: robotun asıl kodu (denge + motor + pil + şarj algılama)
+  - Dosyalar: robot kodu klasörü (`telemetri_ble.h` + asıl `.ino`'ya 2 satır)
+
 - [ ] **T14: Gerçek robotla entegrasyon** · effort: **high** · Boyut: S
   - Açıklama: EHM ile sözleşme son kontrolü, gerçek ESP32 telemetrisi, robot üstünde ID1,
     kutuda ID2, istasyonda ID3; eşikler sahada `config.dart`'ta ayarlanır.
@@ -377,7 +404,20 @@ Sıra: tema → Bağlantı (durum mantığı + ilk bileşenler) → kamera ekran
     - [ ] 4 görev gerçek robotla en az birer kez doğru karar veriyor
     - [ ] 10 dakikalık bağlantıda 2 s'den uzun kopma yok
   - Doğrulama: Sahada elle + log
-  - Bağımlılık: T13, robot, Açık Soru 1–2 (Faz 6b robot beklenirken biter; T14 ekranları yeni tasarımla test eder)
+  - Sahada bakılacaklar (2026-12-18 notu; robot, eldiven ve istasyon hazır, robot 2026-12-23'te geliyor):
+    - 10 dk bağlantı testi eldiven de komut yollarken yapılır: robottaki ESP32 ESP-NOW (eldiven) ile
+      BLE'yi (telefon) aynı radyoda paylaşıyor, kopma en çok burada çıkar.
+    - Yönlendirme: görev 0,8–1,2 m istiyor ve robot 3 s durunca test kendiliğinden bitiyor
+      (`guidanceStopHold`). GRno'da bir İLERİ/GERİ ~0,5 m; eldiven kodu (2026-12-17) ise el eğik kaldıkça
+      20 Hz İLERİ yolluyor, robotun bunu nasıl yürüteceği henüz yazılmamış. Robot 0,5 m'lik parça
+      yapıyorsa iki komut 3 s'den kısa arayla verilmeli ya da süre ayarlanır.
+    - Bütünleşik: uygulama 5 s dengeyi başta arıyor (şartname §5.3), Ö5 metni hedefte 5 s bekleme
+      diyor → akış: Başlat → 5 s bekle → eldivenle hedefe → 5 s bekle → yaklaşma bölgesi → istasyon.
+    - İşaret yerleri: robot yuvadayken kamera ID3'ü görmeli ve ID1–ID3 yukarıdan bakınca < 15 cm
+      (`dockMaxDistanceM`); ID1 kutunun yanında, ID2 kutunun üstünde, aralarında < 15 cm
+      (`boxMaxDistanceFromRobotM`). Kamera başlangıç, hedef ve istasyonu birlikte görmeli.
+    - ESP32'nin sabit MAC'iyle robot kapanıp açılınca aynı cihaza dönüyor mu (T5 notu).
+  - Bağımlılık: T13, T22, robot, Açık Soru 1–2 (Faz 6b robot beklenirken biter; T14 ekranları yeni tasarımla test eder)
   - Dosyalar: `lib/config.dart`, gerekirse `lib/robot/telemetry.dart`
 
 - [ ] **T15: Final protokolüyle prova + eşik kilidi** · effort: **medium** · Boyut: XS
